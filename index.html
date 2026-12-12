@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda Viva — agendamento anti-falta para clínicas e salões</title>
+<meta name="description" content="Agenda multi-profissional com lembrete anti-falta pelo WhatsApp (mensagem pronta, sem custo por envio), confirmação, lista de espera com encaixe e indicadores de ocupação e faltas.">
+<!-- CSP restritiva via meta (GitHub Pages não permite header — baseline A7).
+     frame-ancestors NUNCA vai na meta: só vale por header e gera mensagem
+     no console (A39). A proteção de framing é o frame-buster.js. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script src="frame-buster.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="rail">
+    <div class="marca">
+      <span class="marca-icone" aria-hidden="true">A</span>
+      <div>
+        <strong>Agenda Viva</strong>
+        <span>anti-falta, sem custo por lembrete</span>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Seções">
+      <button type="button" class="aba ativa" data-aba="agenda">Agenda do dia</button>
+      <button type="button" class="aba" data-aba="novo">Novo agendamento</button>
+      <button type="button" class="aba" data-aba="lembretes">Lembretes anti-falta <span class="selo" id="selo-lembretes" hidden></span></button>
+      <button type="button" class="aba" data-aba="espera">Lista de espera</button>
+      <button type="button" class="aba" data-aba="indicadores">Indicadores</button>
+      <button type="button" class="aba" data-aba="equipe">Equipe e serviços</button>
+    </nav>
+    <div class="rail-rodape">
+      <p id="nome-negocio"></p>
+      <p class="miudo">Demonstração com dados fictícios, guardados só neste navegador. Nenhum dado sai daqui.</p>
+      <button type="button" id="btn-reset" class="btn fantasma claro">Restaurar demonstração</button>
+    </div>
+  </aside>
+
+  <main class="conteudo">
+    <header class="topo">
+      <div>
+        <h1 id="titulo-dia">Agenda</h1>
+        <p class="subtitulo" id="subtitulo-dia"></p>
+      </div>
+      <div class="navegacao-dia">
+        <button type="button" id="dia-anterior" class="btn fantasma" aria-label="Dia anterior">←</button>
+        <input type="date" id="campo-data" aria-label="Data da agenda">
+        <button type="button" id="dia-seguinte" class="btn fantasma" aria-label="Próximo dia">→</button>
+        <button type="button" id="dia-hoje" class="btn fantasma">Hoje</button>
+      </div>
+    </header>
+
+    <section class="kpis" id="kpis" aria-label="Resumo do dia"></section>
+
+    <section id="painel-agenda" class="painel">
+      <div class="grade-profissionais" id="grade-profissionais"></div>
+      <h2 class="titulo-secao">Horários do dia</h2>
+      <div id="lista-agendamentos"></div>
+    </section>
+
+    <section id="painel-novo" class="painel" hidden>
+      <h2 class="titulo-secao">Novo agendamento</h2>
+      <p class="ajuda">O horário ocupado é bloqueado na hora — dois clientes nunca caem no mesmo horário do mesmo profissional.</p>
+      <form id="form-novo" class="formulario" novalidate>
+        <label>Cliente <input name="client" required maxlength="80" autocomplete="off" placeholder="Nome do cliente"></label>
+        <label>WhatsApp (DDD + número) <input name="phone" required maxlength="20" inputmode="tel" autocomplete="off" placeholder="11 98765-4321"></label>
+        <label>Profissional <select name="professionalId" id="novo-profissional"></select></label>
+        <label>Serviço <select name="serviceId" id="novo-servico"></select></label>
+        <label>Data <input name="date" type="date" required id="novo-data"></label>
+        <label>Horário livre <select name="startMin" id="novo-horario"></select></label>
+        <label class="largo">Observação <input name="note" maxlength="200" autocomplete="off" placeholder="Opcional"></label>
+        <p class="erro" id="novo-erro" role="alert" hidden></p>
+        <p class="sucesso" id="novo-sucesso" role="status" hidden></p>
+        <div class="acoes largo">
+          <button type="submit" class="btn primario">Agendar</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="painel-lembretes" class="painel" hidden>
+      <h2 class="titulo-secao">Lembretes anti-falta</h2>
+      <p class="ajuda">Quem ainda não confirmou recebe a mensagem pronta no WhatsApp — um toque abre a conversa com o texto preenchido. Sem API paga, sem custo por mensagem: o envio é da recepção, pelo número do negócio.</p>
+      <div id="lista-lembretes"></div>
+    </section>
+
+    <section id="painel-espera" class="painel" hidden>
+      <h2 class="titulo-secao">Lista de espera</h2>
+      <p class="ajuda">Quando um horário é cancelado, a agenda sugere na hora quem da lista cabe naquele espaço — e a mensagem de encaixe já vai pronta.</p>
+      <div id="lista-espera"></div>
+      <h3 class="titulo-secao">Adicionar à lista</h3>
+      <form id="form-espera" class="formulario" novalidate>
+        <label>Cliente <input name="client" required maxlength="80" autocomplete="off"></label>
+        <label>WhatsApp (DDD + número) <input name="phone" required maxlength="20" inputmode="tel" autocomplete="off"></label>
+        <label>Serviço <select name="serviceId" id="espera-servico"></select></label>
+        <label>Profissional (opcional) <select name="professionalId" id="espera-profissional"></select></label>
+        <label>Data desejada <input name="date" type="date" required id="espera-data"></label>
+        <label>Observação <input name="note" maxlength="200" autocomplete="off"></label>
+        <p class="erro" id="espera-erro" role="alert" hidden></p>
+        <div class="acoes largo"><button type="submit" class="btn primario">Entrar na lista</button></div>
+      </form>
+    </section>
+
+    <section id="painel-indicadores" class="painel" hidden>
+      <h2 class="titulo-secao">Indicadores</h2>
+      <div id="indicadores"></div>
+      <h3 class="titulo-secao">Ocupação dos próximos 7 dias</h3>
+      <div id="grafico-semana" class="grafico-semana"></div>
+    </section>
+
+    <section id="painel-equipe" class="painel" hidden>
+      <h2 class="titulo-secao">Equipe e serviços</h2>
+      <div id="lista-equipe"></div>
+      <h3 class="titulo-secao">Serviços e preços</h3>
+      <div id="lista-servicos"></div>
+      <h3 class="titulo-secao">Seus dados</h3>
+      <p class="ajuda">Exporte a agenda em JSON para guardar ou importar em outro navegador. A importação revalida tudo item a item.</p>
+      <div class="acoes">
+        <button type="button" id="btn-exportar" class="btn fantasma">Exportar JSON</button>
+        <label class="btn fantasma arquivo">Importar JSON <input type="file" id="campo-importar" accept="application/json" hidden></label>
+      </div>
+      <p class="erro" id="importar-erro" role="alert" hidden></p>
+    </section>
+
+    <footer class="rodape">
+      <p>Agenda Viva — Cybersecurity e LGPD levados a sério: dados locais na demonstração, API multi-tenant documentada no repositório. Feito por Manoel Victor Duarte.</p>
+    </footer>
+  </main>
+</div>
+<div id="aviso" class="aviso" role="status" hidden></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

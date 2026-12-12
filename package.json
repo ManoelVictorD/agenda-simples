@@ -1,0 +1,16 @@
+{
+  "name": "agenda-simples",
+  "version": "1.0.0",
+  "description": "Agenda Viva: agendamento multi-profissional para clínicas e salões com lembrete anti-falta pelo WhatsApp (mensagem pronta, sem custo por envio), confirmação, lista de espera com encaixe e indicadores de ocupação e faltas. Demo local + API SaaS multi-tenant, em pt-BR.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=24.24.0" },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "api": "node server/main.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "console-check": "node scripts/console-check.mjs"
+  }
+}

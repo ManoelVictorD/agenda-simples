@@ -1,0 +1,8 @@
+# Gitleaks — varredura de segredos do CI (histórico completo).
+#
+# [extend] useDefault = true é OBRIGATÓRIO (baseline A51): sem ele, este
+# arquivo substituiria a configuração padrão por zero regras e o scan
+# ficaria verde sem detectar nada. O workflow valida isso antes do scan
+# (trava A51) e falha se a linha sumir.
+[extend]
+useDefault = true

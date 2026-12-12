@@ -1,0 +1,7 @@
+# Pre-commit — segredo barrado antes do commit (baseline A45).
+# Instalar: pre-commit install
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.28.0
+    hooks:
+      - id: gitleaks
