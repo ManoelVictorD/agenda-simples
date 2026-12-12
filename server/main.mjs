@@ -28,6 +28,7 @@ const servidor = createAgendaServer({
   seedDemo: process.env.AGENDA_SEED_DEMO === "1",
   logger: (evento) => console.log(JSON.stringify(evento)),
 });
-servidor.listen(porta, () => {
+const host = process.env.HOST || "127.0.0.1";
+servidor.listen(porta, host, () => {
   console.log(`Agenda Viva API ouvindo na porta ${porta} (atrás de HTTPS em produção).`);
 });
