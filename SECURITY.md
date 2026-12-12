@@ -2,7 +2,8 @@
 
 ## Como reportar uma vulnerabilidade
 
-Use o **reporte privado de vulnerabilidades** do GitHub deste repositório
+Use o **reporte privado de vulnerabilidades** do GitHub deste repositório:
+https://github.com/ManoelVictorD/agenda-simples/security/advisories/new
 (aba Security → Report a vulnerability). Não abra issue pública com detalhe
 de falha antes da correção. O `security.txt` publicado no site aponta para
 o mesmo canal.

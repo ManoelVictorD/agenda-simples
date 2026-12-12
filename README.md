@@ -62,6 +62,8 @@ Na demonstração, nenhum dado sai do navegador: a agenda fica cifrada no armaze
 
 ## Segurança
 
+- **Canary token (A49):** tripwire de detecção — https://canarytokens.com/stuff/dz3ky1yfvrphspusi22g8asy6/index.html — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento. Nunca acesse a URL plantada.
+
 - CSP restritiva, frame-buster, `security.txt` e console do navegador totalmente silencioso, verificado em navegador real no CI.
 - CI com Gitleaks (histórico completo + trava de configuração), TruffleHog com verificação de validade, Semgrep, CodeQL `security-extended`, Trivy, OWASP ZAP contra o site publicado, OSSF Scorecard, Socket, dependency review, SBOM e lockfile de Actions com transitivas.
 - Actions fixadas por SHA, permissões mínimas por job, Dependabot com alertas e atualizações de segurança, secret scanning com push protection, branch protection e reporte privado de vulnerabilidades.

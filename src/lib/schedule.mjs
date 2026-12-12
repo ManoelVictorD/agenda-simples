@@ -161,5 +161,5 @@ export const TRANSICOES = {
 };
 
 export function canTransition(de, para) {
-  return (TRANSICOES[de] ?? []).includes(para);
+  return Object.hasOwn(TRANSICOES, de) && TRANSICOES[de].includes(para);
 }

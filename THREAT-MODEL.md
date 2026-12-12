@@ -40,7 +40,7 @@ motivo abaixo — N/A é ausência de superfície, não exceção.
 | Erro que vaza detalhe (A10 Mishandling of Exceptional Conditions) | Erro genérico + ID de referência; nenhum caminho falha aberto — auth, validação e transição inválida negam |
 | Duplicação por repetição (A22) | `Idempotency-Key` na criação; máquina de estados explícita de status |
 | Log com dado pessoal (A09) | Log estruturado sem telefone cheio (só mascarado), sem token, sem conteúdo de mensagem (A11) |
-| Sondagem silenciosa do repositório | Canary URL (A49): criação tentada na publicação; o serviço canarytokens.org não respondeu (timeout de leitura nas tentativas registradas no log do lote) — a URL entra no README e aqui assim que o serviço responder |
+| Sondagem silenciosa do repositório | Canary URL (A49) PLANTADA 12/12/2026: https://canarytokens.com/stuff/dz3ky1yfvrphspusi22g8asy6/index.html — alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial) |
 
 ## Itens N/A e por quê
 
