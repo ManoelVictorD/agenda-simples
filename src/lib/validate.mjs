@@ -10,10 +10,27 @@ export const STATUS_ATIVOS = ["agendado", "confirmado"];
 
 const MAX_TEXTO = 120;
 
+// DDDs brasileiros existentes (plano de numeração Anatel).
+const DDDS_VALIDOS = new Set([
+  11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 24, 27, 28, 31, 32, 33, 34,
+  35, 37, 38, 41, 42, 43, 44, 45, 46, 47, 48, 49, 51, 53, 54, 55, 61, 62,
+  63, 64, 65, 66, 67, 68, 69, 71, 73, 74, 75, 77, 79, 81, 82, 83, 84, 85,
+  86, 87, 88, 89, 91, 92, 93, 94, 95, 96, 97, 98, 99,
+]);
+
 /** Remove caracteres de controle e limita o tamanho. */
 export function sanitizeText(valor, max = MAX_TEXTO) {
   if (typeof valor !== "string") return "";
-  return valor.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+  // Remove controles, bidi (U+202A-202E/U+2066-2069, spoofing em mensagem)
+  // e surrogates soltos; o corte nunca parte um par surrogate.
+  let limpo = [...valor.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, " ")]
+    .filter((ch) => !(ch.length === 1 && ch.charCodeAt(0) >= 0xd800 && ch.charCodeAt(0) <= 0xdfff))
+    .join("").replace(/\s+/g, " ").trim();
+  if (limpo.length > max) {
+    limpo = limpo.slice(0, max);
+    if (/[\ud800-\udbff]$/.test(limpo)) limpo = limpo.slice(0, -1);
+  }
+  return limpo;
 }
 
 /** Só dígitos. */
@@ -33,8 +50,9 @@ export function normalizePhone(valor) {
   if (d.length !== 12 && d.length !== 13) return "";
   if (!d.startsWith("55")) return "";
   const ddd = Number(d.slice(2, 4));
-  if (ddd < 11 || ddd > 99) return "";
+  if (!DDDS_VALIDOS.has(ddd)) return "";
   if (d.length === 13 && d[4] !== "9") return ""; // celular BR começa com 9
+  if (d.length === 12 && !"2345".includes(d[4])) return ""; // fixo BR começa com 2-5
   return d;
 }
 
@@ -53,7 +71,9 @@ export function maskPhone(valor) {
 export function isValidISODate(valor) {
   if (typeof valor !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
   const [a, m, d] = valor.split("-").map(Number);
+  if (a < 1000 || a > 9999) return false; // ano com 4 dígitos de verdade
   const dt = new Date(Date.UTC(a, m - 1, d));
+  dt.setUTCFullYear(a);
   return dt.getUTCFullYear() === a && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
@@ -101,7 +121,7 @@ export function formatBRL(valor) {
  * Valida o payload de um agendamento. Retorna { ok, erros, valor } —
  * `valor` já vem sanitizado/normalizado quando ok.
  */
-export function validateAppointmentInput(input, { professionals = [], services = [] } = {}) {
+export function validateAppointmentInput(input, { professionals = [], services = [], business = null } = {}, { hojeISO = null } = {}) {
   const erros = [];
   const src = input && typeof input === "object" ? input : {};
   const client = sanitizeText(src.client, 80);
@@ -116,7 +136,18 @@ export function validateAppointmentInput(input, { professionals = [], services =
   const service = services.find((s) => s.id === src.serviceId);
   if (!service) erros.push("Serviço não encontrado.");
   const status = src.status === undefined ? "agendado" : src.status;
-  if (!STATUS.includes(status)) erros.push("Status inválido.");
+  // Criação só nasce ativo: concluído/faltou/cancelado são transições.
+  if (!STATUS_ATIVOS.includes(status)) erros.push("Status inicial deve ser agendado ou confirmado.");
+  if (hojeISO && isValidISODate(src.date) && src.date < hojeISO) {
+    erros.push("Data no passado — agendamento novo é para hoje ou depois.");
+  }
+  if (business && service && isValidStartMin(startMin)) {
+    const abre = Number.isInteger(business.openMin) ? business.openMin : 0;
+    const fecha = Number.isInteger(business.closeMin) ? business.closeMin : 1439;
+    if (startMin < abre || startMin + service.minutes > fecha) {
+      erros.push("Horário fora do expediente ou término após o fechamento.");
+    }
+  }
   if (erros.length > 0) return { ok: false, erros, valor: null };
   return {
     ok: true,
@@ -134,7 +165,7 @@ export function validateAppointmentInput(input, { professionals = [], services =
   };
 }
 
-export function validateWaitlistInput(input, { services = [] } = {}) {
+export function validateWaitlistInput(input, { services = [], professionals = [] } = {}, { hojeISO = null } = {}) {
   const erros = [];
   const src = input && typeof input === "object" ? input : {};
   const client = sanitizeText(src.client, 80);
@@ -144,6 +175,13 @@ export function validateWaitlistInput(input, { services = [] } = {}) {
   if (!isValidISODate(src.date)) erros.push("Data inválida.");
   const service = services.find((s) => s.id === src.serviceId);
   if (!service) erros.push("Serviço não encontrado.");
+  const professionalId = sanitizeText(src.professionalId, 40) || null;
+  if (professionalId && professionals.length > 0 && !professionals.some((p) => p.id === professionalId)) {
+    erros.push("Profissional não encontrado.");
+  }
+  if (hojeISO && isValidISODate(src.date) && src.date < hojeISO) {
+    erros.push("Data no passado — lista de espera é para hoje ou depois.");
+  }
   if (erros.length > 0) return { ok: false, erros, valor: null };
   return {
     ok: true,
@@ -153,7 +191,7 @@ export function validateWaitlistInput(input, { services = [] } = {}) {
       phone,
       date: src.date,
       serviceId: service.id,
-      professionalId: sanitizeText(src.professionalId, 40) || null,
+      professionalId,
       note: sanitizeText(src.note, 200),
     },
   };

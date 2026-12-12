@@ -77,10 +77,13 @@ const esc = (valor) => String(valor ?? "")
   .replace(/"/g, "&quot;")
   .replace(/'/g, "&#39;");
 
+let filaSalvamento = Promise.resolve();
 function salvar() {
   if (!persistenciaPronta || !chaveEstado) return;
   const retrato = state;
-  encryptState(retrato, chaveEstado)
+  // Serializa: um salvamento nunca grava retrato antigo por cima do novo.
+  filaSalvamento = filaSalvamento
+    .then(() => encryptState(retrato, chaveEstado))
     .then((cifrado) => localStorage.setItem(CHAVE, cifrado))
     .catch(() => {
       // sem persistência disponível: a sessão continua em memória
@@ -406,7 +409,7 @@ $("#form-novo").addEventListener("submit", (evento) => {
   const sucesso = $("#novo-sucesso");
   erro.hidden = true;
   sucesso.hidden = true;
-  const validacao = validateAppointmentInput(dados, state);
+  const validacao = validateAppointmentInput(dados, state, { hojeISO: hojeISO() });
   if (!validacao.ok) {
     erro.textContent = validacao.erros.join(" ");
     erro.hidden = false;
@@ -438,7 +441,7 @@ $("#form-espera").addEventListener("submit", (evento) => {
   const dados = Object.fromEntries(new FormData(evento.target).entries());
   const erro = $("#espera-erro");
   erro.hidden = true;
-  const validacao = validateWaitlistInput(dados, state);
+  const validacao = validateWaitlistInput(dados, state, { hojeISO: hojeISO() });
   if (!validacao.ok) {
     erro.textContent = validacao.erros.join(" ");
     erro.hidden = false;
@@ -496,8 +499,14 @@ $("#campo-importar").addEventListener("change", async (evento) => {
   avisar("Agenda importada com sucesso.");
 });
 
+// UI bloqueada até a carga terminar: interação antes disso seria
+// sobrescrita pelo estado salvo.
+document.body.setAttribute("aria-busy", "true");
+document.body.style.pointerEvents = "none";
 render();
 carregar().then((salvo) => {
+  document.body.removeAttribute("aria-busy");
+  document.body.style.pointerEvents = "";
   if (salvo) {
     state = salvo;
     render();

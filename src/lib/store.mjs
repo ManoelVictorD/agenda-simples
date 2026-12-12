@@ -25,7 +25,7 @@ function limpaServico(s) {
   const minutes = Number(s.minutes);
   const price = Number(s.price);
   if (!id || !name || !Number.isFinite(minutes) || minutes < 5 || minutes > 480) return null;
-  return { id, name, minutes: Math.round(minutes), price: Number.isFinite(price) && price >= 0 ? price : 0 };
+  return { id, name, minutes: Math.round(minutes), price: Number.isFinite(price) && price >= 0 && price <= 1_000_000 ? price : 0 };
 }
 
 function limpaAgendamento(a, profIds, svcIds) {
@@ -70,15 +70,24 @@ export function deserializeState(json) {
     return null;
   }
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-  const professionals = (Array.isArray(raw.professionals) ? raw.professionals : []).map(limpaProfissional).filter(Boolean).slice(0, 50);
-  const services = (Array.isArray(raw.services) ? raw.services : []).map(limpaServico).filter(Boolean).slice(0, 100);
+  // Corte ANTES de mapear (import gigante não vira CPU) + dedupe por id.
+  const dedupe = (lista) => {
+    const vistos = new Set();
+    return lista.filter((item) => {
+      if (vistos.has(item.id)) return false;
+      vistos.add(item.id);
+      return true;
+    });
+  };
+  const professionals = dedupe((Array.isArray(raw.professionals) ? raw.professionals.slice(0, 50) : []).map(limpaProfissional).filter(Boolean));
+  const services = dedupe((Array.isArray(raw.services) ? raw.services.slice(0, 100) : []).map(limpaServico).filter(Boolean));
   if (professionals.length === 0 || services.length === 0) return null;
   const profIds = new Set(professionals.map((p) => p.id));
   const svcIds = new Set(services.map((s) => s.id));
-  const appointments = (Array.isArray(raw.appointments) ? raw.appointments : [])
-    .map((a) => limpaAgendamento(a, profIds, svcIds)).filter(Boolean).slice(0, 5000);
-  const waitlist = (Array.isArray(raw.waitlist) ? raw.waitlist : [])
-    .map((w) => limpaEspera(w, svcIds)).filter(Boolean).slice(0, 1000);
+  const appointments = dedupe((Array.isArray(raw.appointments) ? raw.appointments.slice(0, 5000) : [])
+    .map((a) => limpaAgendamento(a, profIds, svcIds)).filter(Boolean));
+  const waitlist = dedupe((Array.isArray(raw.waitlist) ? raw.waitlist.slice(0, 1000) : [])
+    .map((w) => limpaEspera(w, svcIds)).filter(Boolean));
   const b = raw.business && typeof raw.business === "object" ? raw.business : {};
   const openMin = isValidStartMin(b.openMin) ? b.openMin : 8 * 60;
   const closeMin = isValidStartMin(b.closeMin) && b.closeMin > openMin ? b.closeMin : 19 * 60;

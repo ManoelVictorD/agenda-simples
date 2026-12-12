@@ -68,3 +68,21 @@ motivo abaixo — N/A é ausência de superfície, não exceção.
   expor dado de ninguém; a API é o caminho SaaS testado.
 - **Zero dependências:** elimina a maior superfície de cadeia de suprimentos
   (A36) ao custo de escrever o núcleo à mão — código pequeno e auditável.
+
+## Auditoria 12/12 — passadas 3/4
+
+- Reativação pela API checa conflito (409) igual à interface: double-booking
+  não entra nem por cancelamento + reativação.
+- Auth: tenant lido com `Object.hasOwn` (`__proto__`/`constructor` = 401),
+  token precisa ser texto com pelo menos 32 caracteres e vir com o esquema
+  `Bearer`; configuração inválida impede a subida.
+- Idempotência serializada por tenant+chave antes da leitura do corpo, com
+  fingerprint SHA-256 do corpo (reuso com outro corpo = 422), TTL de 24h e
+  teto de chaves; rate limit e estado por tenant também têm teto/poda.
+- Criação valida passado, expediente, término após o fechamento e status
+  inicial ativo; lembrete só em agendamento ativo; janela de lembretes
+  unificada em 48h.
+- Tenant novo nasce vazio; a clínica fictícia só entra com `seedDemo`
+  (`AGENDA_SEED_DEMO=1`), nunca misturada a dado real.
+- Servidor estático de desenvolvimento serve só a allowlist da demonstração
+  (dotfiles, `.git/` e `server/` fora), com ou sem `dist/`.

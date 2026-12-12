@@ -47,6 +47,7 @@ export function hasConflict(state, candidato, ignoreId = null) {
  */
 export function freeSlots(state, professionalId, date, minutes) {
   if (!isValidISODate(date)) return [];
+  if (!Number.isFinite(minutes) || minutes <= 0 || minutes > 1440) return [];
   const { openMin, closeMin, slotMinutes } = state.business;
   const ocupados = state.appointments
     .filter((a) => a.professionalId === professionalId && a.date === date && STATUS_ATIVOS.includes(a.status))
@@ -86,7 +87,7 @@ export function waitlistMatches(state, vaga) {
  * ainda não confirmados e sem lembrete enviado. É a fila anti-falta:
  * quem não confirmou é quem recebe a mensagem pronta no WhatsApp.
  */
-export function remindersDue(state, agoraISO, janelaHoras = 24) {
+export function remindersDue(state, agoraISO, janelaHoras = 48) {
   const agora = new Date(agoraISO).getTime();
   if (!Number.isFinite(agora)) return [];
   const limite = agora + janelaHoras * 3600_000;

@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { createAgendaServer } from "../server/api.mjs";
 
 const HOJE = "2026-12-12";
-const TOKENS = { "clinica-vitta": "token-de-teste-longo", "salao-bella": "outro-token-longo" };
+const TOKENS = { "clinica-vitta": "token-de-teste-longo-0123456789abcd", "salao-bella": "outro-token-longo-0123456789abcdef" };
 
 async function comServidor(fn) {
-  const servidor = createAgendaServer({ tokens: TOKENS, hojeISO: HOJE });
+  const servidor = createAgendaServer({ tokens: TOKENS, hojeISO: HOJE, seedDemo: true });
   await new Promise((resolve) => servidor.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${servidor.address().port}`;
   try {
