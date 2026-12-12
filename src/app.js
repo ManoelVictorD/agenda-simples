@@ -277,15 +277,28 @@ function renderIndicadores() {
 }
 
 function renderEquipe() {
-  $("#lista-equipe").innerHTML = `<div class="grade-equipe">${state.professionals.map((p) => {
-    const iniciais = p.name.replace(/^(Dra?\.)\s*/, "").replace(/[^\p{L} ]/gu, "").split(" ").filter(Boolean).slice(0, 2).map((x) => x[0]).join("");
-    const hoje = appointmentsOfDay(state, dataAtual).filter((a) => a.professionalId === p.id && a.status !== "cancelado").length;
-    return `<div class="pessoa">
-      <div class="avatar fundo-${corClasse(p.color)}">${esc(iniciais)}</div>
-      <strong>${esc(p.name)}</strong>
-      <div class="vazio">${esc(p.role)} · ${hoje} horário(s) em ${formatDateShort(dataAtual)}</div>
-    </div>`;
-  }).join("")}</div>`;
+  // Construído com DOM + textContent (nunca innerHTML com dado do usuário).
+  const grade = document.createElement("div");
+  grade.className = "grade-equipe";
+  for (const p of state.professionals) {
+    const iniciais = p.name.replace(/^(Dra?\.)\s*/, "").replace(/[^\p{L} ]/gu, "")
+      .split(" ").filter(Boolean).slice(0, 2).map((x) => x[0]).join("");
+    const hoje = appointmentsOfDay(state, dataAtual)
+      .filter((a) => a.professionalId === p.id && a.status !== "cancelado").length;
+    const cartao = document.createElement("div");
+    cartao.className = "pessoa";
+    const avatar = document.createElement("div");
+    avatar.className = `avatar fundo-${corClasse(p.color)}`;
+    avatar.textContent = iniciais;
+    const nome = document.createElement("strong");
+    nome.textContent = p.name;
+    const detalhe = document.createElement("div");
+    detalhe.className = "vazio";
+    detalhe.textContent = `${p.role} · ${hoje} horário(s) em ${formatDateShort(dataAtual)}`;
+    cartao.append(avatar, nome, detalhe);
+    grade.append(cartao);
+  }
+  $("#lista-equipe").replaceChildren(grade);
   $("#lista-servicos").innerHTML = `<table class="tabela">
     <thead><tr><th>Serviço</th><th>Duração</th><th>Preço</th></tr></thead>
     <tbody>${state.services.map((s) => `<tr><td>${esc(s.name)}</td><td>${s.minutes} min</td><td>${s.price ? formatBRL(s.price) : "sem custo"}</td></tr>`).join("")}</tbody>
