@@ -231,6 +231,6 @@ if (achados.length > 0) {
   for (const achado of achados) console.error(`- ${achado}`);
   codigoSaida = 1;
 } else if (codigoSaida === 0) {
-  console.log(`console silencioso: 0 mensagens em ${urlFinal} (carregamento + 6 abas + confirmar + novo agendamento + lista de espera + indicadores)`);
+  console.log(`console silencioso: 0 mensagens (carregamento + 6 abas + confirmar + novo agendamento + lista de espera + indicadores)`);
 }
 process.exit(codigoSaida);

@@ -41,3 +41,24 @@ test("expediente inválido na importação cai para o padrão seguro", () => {
   assert.equal(limpo.business.closeMin, 1140);
   assert.equal(limpo.business.slotMinutes, 30);
 });
+
+import { decryptState, encryptState, generateStateKey } from "../src/lib/store.mjs";
+
+test("estado cifrado em repouso: ida e volta com AES-GCM, sem texto claro", async () => {
+  const chave = await generateStateKey();
+  const original = seedState("2026-12-12");
+  const cifrado = await encryptState(original, chave);
+  assert.ok(!cifrado.includes("Mariana"), "nome em claro no payload cifrado");
+  assert.ok(!cifrado.includes("11987654321"), "telefone em claro no payload cifrado");
+  const restaurado = await decryptState(cifrado, chave);
+  assert.equal(restaurado.appointments.length, original.appointments.length);
+});
+
+test("chave errada ou payload adulterado não decifra (retorna null)", async () => {
+  const chave = await generateStateKey();
+  const outra = await generateStateKey();
+  const cifrado = await encryptState(seedState("2026-12-12"), chave);
+  assert.equal(await decryptState(cifrado, outra), null);
+  assert.equal(await decryptState(cifrado.replace("2", "9"), chave), null);
+  assert.equal(await decryptState("lixo", chave), null);
+});

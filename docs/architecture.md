@@ -41,7 +41,7 @@ que é testado é o que roda.
 
 ## Qualidade
 
-47 testes (`node:test`, sem dependência): domínio, API de ponta a ponta
+49 testes (`node:test`, sem dependência): domínio, API de ponta a ponta
 (autenticação, conflito, idempotência, isolamento entre tenants, limites)
 e verificações estáticas de segurança. Console do navegador silencioso
 verificado em Chromium real, local e no CI. Build da demonstração valida

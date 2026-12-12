@@ -7,7 +7,8 @@ anti-falta pelo WhatsApp (link `wa.me` com mensagem pronta, sem API paga),
 confirmação, lista de espera com encaixe e indicadores. Duas superfícies:
 
 1. **Demonstração estática** no GitHub Pages — dados fictícios, estado só
-   no navegador de quem usa (localStorage), zero requisição externa.
+   no navegador de quem usa, cifrado em repouso com AES-GCM e chave
+   não-extraível no IndexedDB, zero requisição externa.
 2. **API SaaS multi-tenant** (`server/`, Node puro, zero dependências) —
    núcleo testado; em produção roda atrás de HTTPS com persistência em
    banco com isolamento por tenant.

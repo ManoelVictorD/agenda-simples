@@ -89,3 +89,45 @@ export function deserializeState(json) {
     professionals, services, appointments, waitlist,
   };
 }
+
+/**
+ * Criptografia em repouso da demonstração (baseline B4 adaptado):
+ * o estado guardado no navegador vai cifrado com AES-GCM; a chave é
+ * gerada no aparelho e guardada como CryptoKey não-extraível no
+ * IndexedDB — nunca em texto claro, nunca sai do aparelho.
+ */
+function paraBase64(bytes) {
+  let binario = "";
+  for (const b of bytes) binario += String.fromCharCode(b);
+  return btoa(binario);
+}
+function deBase64(texto) {
+  const binario = atob(texto);
+  const bytes = new Uint8Array(binario.length);
+  for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+  return bytes;
+}
+
+export async function generateStateKey() {
+  return globalThis.crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+
+export async function encryptState(state, key) {
+  const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+  const dados = new TextEncoder().encode(serializeState(state));
+  const cifrado = await globalThis.crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, dados);
+  return JSON.stringify({ v: 2, iv: paraBase64(iv), data: paraBase64(new Uint8Array(cifrado)) });
+}
+
+/** Retorna o estado decifrado e revalidado, ou null se não der. */
+export async function decryptState(payload, key) {
+  try {
+    const envelope = JSON.parse(payload);
+    if (!envelope || envelope.v !== 2 || typeof envelope.iv !== "string" || typeof envelope.data !== "string") return null;
+    const claro = await globalThis.crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: deBase64(envelope.iv) }, key, deBase64(envelope.data));
+    return deserializeState(new TextDecoder().decode(claro));
+  } catch {
+    return null;
+  }
+}

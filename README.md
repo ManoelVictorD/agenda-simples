@@ -22,7 +22,7 @@ Requer Node.js 24.24.0 ou mais novo (versão com o patch de segurança vigente).
 
 ```bash
 npm ci
-npm test          # 47 testes (domínio, API, segurança estática)
+npm test          # 49 testes (domínio, API, segurança estática)
 npm run build     # gera dist/ validado
 npm start         # serve a demonstração localmente
 ```
@@ -58,7 +58,7 @@ Autenticação por token Bearer por tenant (`X-Tenant-Id` + `Authorization`), is
 
 ## Privacidade e LGPD
 
-Na demonstração, nenhum dado sai do navegador: a agenda fica no armazenamento local e os nomes/telefones exibidos são fictícios. O lembrete abre o WhatsApp de quem atende com a mensagem pronta — nenhum dado passa por servidor deste projeto e não há custo por mensagem. Na API, telefone nunca vai para log (só mascarado) e cada tenant só enxerga a própria agenda.
+Na demonstração, nenhum dado sai do navegador: a agenda fica cifrada no armazenamento local (AES-GCM, chave não-extraível no aparelho) e os nomes/telefones exibidos são fictícios. O lembrete abre o WhatsApp de quem atende com a mensagem pronta — nenhum dado passa por servidor deste projeto e não há custo por mensagem. Na API, telefone nunca vai para log (só mascarado) e cada tenant só enxerga a própria agenda.
 
 ## Segurança
 

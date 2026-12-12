@@ -14,7 +14,7 @@ import {
 } from "./lib/schedule.mjs";
 import { reminderLink, waitlistMessage, waLink } from "./lib/reminder.mjs";
 import { seedState } from "./lib/seed.mjs";
-import { deserializeState, serializeState } from "./lib/store.mjs";
+import { decryptState, deserializeState, encryptState, generateStateKey, serializeState } from "./lib/store.mjs";
 
 const CHAVE = "agenda-viva-v1";
 const hojeISO = () => {
@@ -22,34 +22,69 @@ const hojeISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-function carregar() {
-  try {
-    const salvo = localStorage.getItem(CHAVE);
-    if (salvo) {
-      const estado = deserializeState(salvo);
-      if (estado) return estado;
-    }
-  } catch {
-    // localStorage indisponível: segue com a demonstração em memória
-  }
-  return seedState(hojeISO());
+let chaveEstado = null;
+let persistenciaPronta = false;
+
+function abrirBancoDeChaves() {
+  return new Promise((resolve, reject) => {
+    const pedido = indexedDB.open("agenda-viva", 1);
+    pedido.onupgradeneeded = () => pedido.result.createObjectStore("chaves");
+    pedido.onsuccess = () => resolve(pedido.result);
+    pedido.onerror = () => reject(pedido.error);
+  });
 }
 
-let state = carregar();
+async function obterChave() {
+  const banco = await abrirBancoDeChaves();
+  const existente = await new Promise((resolve, reject) => {
+    const pedido = banco.transaction("chaves").objectStore("chaves").get("estado");
+    pedido.onsuccess = () => resolve(pedido.result ?? null);
+    pedido.onerror = () => reject(pedido.error);
+  });
+  if (existente) return existente;
+  const nova = await generateStateKey();
+  await new Promise((resolve, reject) => {
+    const pedido = banco.transaction("chaves", "readwrite").objectStore("chaves").put(nova, "estado");
+    pedido.onsuccess = () => resolve();
+    pedido.onerror = () => reject(pedido.error);
+  });
+  return nova;
+}
+
+async function carregar() {
+  try {
+    chaveEstado = await obterChave();
+    const salvo = localStorage.getItem(CHAVE);
+    if (salvo && salvo.startsWith("{") && salvo.includes('"version"')) {
+      return deserializeState(salvo); // formato antigo em claro: migra ao salvar
+    }
+    if (salvo) return await decryptState(salvo, chaveEstado);
+  } catch {
+    chaveEstado = null; // sem IndexedDB: sessão só em memória, nada em claro
+  }
+  return null;
+}
+
+let state = seedState(hojeISO());
 let dataAtual = hojeISO();
 let abaAtual = "agenda";
 
 const $ = (sel) => document.querySelector(sel);
-const esc = (valor) => String(valor ?? "").replace(/[&<>"']/g, (c) => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-}[c]));
+const esc = (valor) => String(valor ?? "")
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;")
+  .replace(/'/g, "&#39;");
 
 function salvar() {
-  try {
-    localStorage.setItem(CHAVE, serializeState(state));
-  } catch {
-    // sem persistência disponível: a sessão continua em memória
-  }
+  if (!persistenciaPronta || !chaveEstado) return;
+  const retrato = state;
+  encryptState(retrato, chaveEstado)
+    .then((cifrado) => localStorage.setItem(CHAVE, cifrado))
+    .catch(() => {
+      // sem persistência disponível: a sessão continua em memória
+    });
 }
 
 let avisoTimer = null;
@@ -449,3 +484,11 @@ $("#campo-importar").addEventListener("change", async (evento) => {
 });
 
 render();
+carregar().then((salvo) => {
+  if (salvo) {
+    state = salvo;
+    render();
+  }
+  persistenciaPronta = true;
+  salvar();
+});
