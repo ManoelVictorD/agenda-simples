@@ -228,7 +228,7 @@ try {
 
 if (achados.length > 0) {
   console.error(`CONSOLE NÃO SILENCIOSO (${achados.length} ${achados.length === 1 ? "mensagem" : "mensagens"}):`);
-  for (const achado of achados) console.error(`- ${achado}`);
+  for (const achado of achados) console.error(`- ${JSON.stringify(achado)}`);
   codigoSaida = 1;
 } else if (codigoSaida === 0) {
   console.log(`console silencioso: 0 mensagens (carregamento + 6 abas + confirmar + novo agendamento + lista de espera + indicadores)`);

@@ -278,7 +278,7 @@ function renderIndicadores() {
 
 function renderEquipe() {
   $("#lista-equipe").innerHTML = `<div class="grade-equipe">${state.professionals.map((p) => {
-    const iniciais = p.name.replace(/^(Dra?\.)\s*/, "").split(" ").slice(0, 2).map((x) => x[0]).join("");
+    const iniciais = p.name.replace(/^(Dra?\.)\s*/, "").replace(/[^\p{L} ]/gu, "").split(" ").filter(Boolean).slice(0, 2).map((x) => x[0]).join("");
     const hoje = appointmentsOfDay(state, dataAtual).filter((a) => a.professionalId === p.id && a.status !== "cancelado").length;
     return `<div class="pessoa">
       <div class="avatar fundo-${corClasse(p.color)}">${esc(iniciais)}</div>
