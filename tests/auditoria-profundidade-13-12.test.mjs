@@ -13,7 +13,7 @@ import {
 import { seedState } from "../src/lib/seed.mjs";
 import { decryptState, deserializeState, generateStateKey } from "../src/lib/store.mjs";
 import {
-  formatDateLong, formatDateShort, formatTime, isValidStartMin,
+  formatDateLong, formatDateShort, formatTime, isValidISODate, isValidStartMin,
   normalizePhone, parseTime, validateAppointmentInput,
   validateProfessionalInput, validateServiceInput, validateWaitlistInput,
 } from "../src/lib/validate.mjs";
@@ -122,6 +122,30 @@ test("horários livres: duração que fecha exato, inválidas e dia cheio", () =
   assert.deepEqual(freeSlots(state, "prof-ana", HOJE, 0), []);
   assert.deepEqual(freeSlots(state, "prof-ana", HOJE, NaN), []);
   assert.deepEqual(freeSlots(state, "prof-ana", HOJE, 1441), []);
+});
+
+// Regressão (auditoria de profundidade 13/12): profissional inexistente
+// devolvia o expediente inteiro como livre.
+test("horários livres: profissional inexistente devolve lista vazia", () => {
+  const state = seedState(HOJE);
+  assert.deepEqual(freeSlots(state, "fantasma", HOJE, 30), []);
+  assert.deepEqual(freeSlots(state, null, HOJE, 30), []);
+  assert.deepEqual(freeSlots(state, undefined, HOJE, 30), []);
+  assert.ok(freeSlots(state, "prof-ana", HOJE, 30).length > 0); // existente segue normal
+});
+
+// Regressão (auditoria de profundidade 13/12): seedState("lixo") lançava
+// RangeError em vez de degradar para o estado padrão.
+test("seed: data inválida degrada para o estado padrão sem lançar", () => {
+  for (const entrada of ["lixo", null, undefined, 42, "2026-02-30", ""]) {
+    const state = seedState(entrada);
+    assert.equal(state.professionals.length, 3);
+    assert.ok(state.appointments.length > 0);
+    assert.ok(state.appointments.every((a) => isValidISODate(a.date)));
+    assert.ok(state.waitlist.every((w) => isValidISODate(w.date)));
+  }
+  // Data válida continua sendo respeitada.
+  assert.ok(seedState(HOJE).appointments.some((a) => a.date === HOJE));
 });
 
 test("ordenação do dia desempata por nome; espera respeita duração e chegada", () => {

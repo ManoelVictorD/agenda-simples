@@ -4,13 +4,19 @@
  * Nenhum dado real: nomes e telefones são inventados para demonstração.
  */
 
+import { isValidISODate } from "./validate.mjs";
+
 function isoOffset(baseISO, dias) {
   const [a, m, d] = baseISO.split("-").map(Number);
   return new Date(Date.UTC(a, m - 1, d + dias)).toISOString().slice(0, 10);
 }
 
 export function seedState(hojeISO) {
-  const hoje = hojeISO;
+  // Data inválida degrada para o estado padrão de hoje (data local, como
+  // o app calcula) em vez de lançar RangeError no isoOffset.
+  const agora = new Date();
+  const hojeLocal = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
+  const hoje = isValidISODate(hojeISO) ? hojeISO : hojeLocal;
   const amanha = isoOffset(hoje, 1);
   const ontem = isoOffset(hoje, -1);
   let n = 0;

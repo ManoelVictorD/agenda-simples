@@ -46,6 +46,9 @@ export function hasConflict(state, candidato, ignoreId = null) {
  * para um serviço de `minutes`. Passo = slotMinutes do negócio.
  */
 export function freeSlots(state, professionalId, date, minutes) {
+  // Profissional inexistente não tem horário livre: sem esta trava, a
+  // lista de ocupados vinha vazia e o expediente inteiro parecia livre.
+  if (!state.professionals?.some((p) => p.id === professionalId)) return [];
   if (!isValidISODate(date)) return [];
   if (!Number.isFinite(minutes) || minutes <= 0 || minutes > 1440) return [];
   const { openMin, closeMin, slotMinutes } = state.business;
