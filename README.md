@@ -39,6 +39,8 @@ AGENDA_TOKENS='{"clinica-vitta":"<token-longo-do-tenant>"}' PORT=8787 npm run ap
 |---|---|
 | `GET /health` | saúde do serviço |
 | `GET /api/professionals` | profissionais, serviços e expediente do tenant |
+| `POST /api/professionals` | cadastra profissional do tenant (`name`, `role?`, `color?` #RRGGBB; 409 se o nome já existe) |
+| `POST /api/services` | cadastra serviço do tenant (`name`, `minutes` 5–480, `price?`; 409 se o nome já existe) |
 | `GET /api/appointments?date=AAAA-MM-DD` | agenda do dia + indicadores |
 | `POST /api/appointments` | cria agendamento (409 em conflito; `Idempotency-Key` evita duplicar) e devolve o link de lembrete |
 | `PATCH /api/appointments/:id` | muda status (`confirmado`, `cancelado`, `faltou`, `concluido`, `lembrete_enviado`); ao cancelar, devolve encaixes sugeridos da lista de espera |

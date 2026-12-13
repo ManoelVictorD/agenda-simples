@@ -13,7 +13,7 @@
  */
 import { createServer } from "node:http";
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
-import { validateAppointmentInput, validateWaitlistInput, isValidISODate, maskPhone } from "../src/lib/validate.mjs";
+import { validateAppointmentInput, validateProfessionalInput, validateServiceInput, validateWaitlistInput, isValidISODate, maskPhone } from "../src/lib/validate.mjs";
 import { appointmentsOfDay, canTransition, dayStats, hasConflict, noShowRate, remindersDue, waitlistMatches } from "../src/lib/schedule.mjs";
 import { reminderLink, reminderMessage } from "../src/lib/reminder.mjs";
 import { seedState } from "../src/lib/seed.mjs";
@@ -26,6 +26,8 @@ const MAX_CHAVES_IDEMPOTENCIA = 10_000;
 const MAX_IPS_RATE = 10_000;
 const MAX_AGENDAMENTOS_TENANT = 10_000;
 const MAX_ESPERA_TENANT = 5_000;
+const MAX_PROFISSIONAIS_TENANT = 200;
+const MAX_SERVICOS_TENANT = 200;
 export const TOKEN_MINIMO = 32; // token de tenant com menos que isso é recusado
 
 function tokenConfere(recebido, esperado) {
@@ -145,6 +147,37 @@ export function createAgendaServer({ tokens = {}, hojeISO = null, logger = () =>
 
       if (caminho === "/api/professionals" && req.method === "GET") {
         return responder(res, 200, { professionals: state.professionals, services: state.services, business: state.business }, ref);
+      }
+
+      // Cadastro autenticado (auditoria 13/12): tenant novo nasce vazio;
+      // sem estas rotas ele nunca agendava nada. ID sempre do servidor,
+      // nome duplicado (sem diferenciar caixa) é 409, teto por tenant.
+      if ((caminho === "/api/professionals" || caminho === "/api/services") && req.method === "POST") {
+        const ehProfissional = caminho === "/api/professionals";
+        const lista = ehProfissional ? state.professionals : state.services;
+        const teto = ehProfissional ? MAX_PROFISSIONAIS_TENANT : MAX_SERVICOS_TENANT;
+        const body = await lerBody(req);
+        if (body.grandeDemais) return erro(res, 413, "Payload grande demais.", ref);
+        if (body.invalido) return erro(res, 400, "JSON inválido.", ref);
+        const validacao = ehProfissional
+          ? validateProfessionalInput(body.valor)
+          : validateServiceInput(body.valor);
+        if (!validacao.ok) return responder(res, 422, { erro: "Dados inválidos.", detalhes: validacao.erros, ref }, ref);
+        if (lista.length >= teto) {
+          return erro(res, 422, ehProfissional
+            ? "Limite de profissionais do tenant atingido."
+            : "Limite de serviços do tenant atingido.", ref);
+        }
+        const nomeNorm = validacao.valor.name.toLocaleLowerCase("pt-BR");
+        if (lista.some((item) => item.name.toLocaleLowerCase("pt-BR") === nomeNorm)) {
+          return erro(res, 409, ehProfissional
+            ? "Já existe profissional com esse nome."
+            : "Já existe serviço com esse nome.", ref);
+        }
+        const novo = { id: `${ehProfissional ? "prof" : "svc"}-${randomUUID()}`, ...validacao.valor };
+        lista.push(novo);
+        logger({ ref, evento: ehProfissional ? "profissional_criado" : "servico_criado", tenant: tenantId.replace(/[^A-Za-z0-9_-]/g, "?") });
+        return responder(res, 201, ehProfissional ? { professional: novo } : { service: novo }, ref);
       }
 
       if (caminho === "/api/appointments" && req.method === "GET") {

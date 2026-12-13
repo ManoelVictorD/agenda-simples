@@ -196,3 +196,57 @@ export function validateWaitlistInput(input, { services = [], professionals = []
     },
   };
 }
+
+/**
+ * Cadastro de profissional (auditoria 13/12): tenant novo nasce vazio e
+ * precisa cadastrar a própria equipe pela API autenticada — sem isto ele
+ * era inutilizável (nenhum agendamento passava na validação).
+ */
+export function validateProfessionalInput(input) {
+  const erros = [];
+  const src = input && typeof input === "object" && !Array.isArray(input) ? input : {};
+  if (typeof src.name === "string" && src.name.trim().length > 80) {
+    erros.push("Nome do profissional acima de 80 caracteres.");
+  }
+  const name = sanitizeText(src.name, 80);
+  if (name.length < 2) erros.push("Informe o nome do profissional.");
+  if (src.role !== undefined && (typeof src.role !== "string" || src.role.trim().length > 60)) {
+    erros.push("Função (role) deve ser texto de até 60 caracteres.");
+  }
+  const role = sanitizeText(src.role, 60);
+  let color = "#5B21B6";
+  if (src.color !== undefined) {
+    if (typeof src.color !== "string" || !/^#[0-9A-Fa-f]{6}$/.test(src.color)) {
+      erros.push("Cor (color) deve ser hexadecimal #RRGGBB.");
+    } else {
+      color = src.color.toUpperCase();
+    }
+  }
+  if (erros.length > 0) return { ok: false, erros, valor: null };
+  return { ok: true, erros: [], valor: { name, role, color } };
+}
+
+/** Cadastro de serviço do tenant (auditoria 13/12, par do profissional). */
+export function validateServiceInput(input) {
+  const erros = [];
+  const src = input && typeof input === "object" && !Array.isArray(input) ? input : {};
+  if (typeof src.name === "string" && src.name.trim().length > 80) {
+    erros.push("Nome do serviço acima de 80 caracteres.");
+  }
+  const name = sanitizeText(src.name, 80);
+  if (name.length < 2) erros.push("Informe o nome do serviço.");
+  const minutes = src.minutes;
+  if (!Number.isInteger(minutes) || minutes < 5 || minutes > 480) {
+    erros.push("Duração (minutes) deve ser inteiro entre 5 e 480.");
+  }
+  let price = 0;
+  if (src.price !== undefined) {
+    if (typeof src.price !== "number" || !Number.isFinite(src.price) || src.price < 0 || src.price > 100_000) {
+      erros.push("Preço (price) deve ser número entre 0 e 100000.");
+    } else {
+      price = Math.round(src.price * 100) / 100;
+    }
+  }
+  if (erros.length > 0) return { ok: false, erros, valor: null };
+  return { ok: true, erros: [], valor: { name, minutes, price } };
+}
