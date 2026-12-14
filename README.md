@@ -81,3 +81,6 @@ Na demonstração, nenhum dado sai do navegador: a agenda fica cifrada no armaze
 ## Licença
 
 MIT — ver [LICENSE](LICENSE). Feito por Manoel Victor Duarte.
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).
