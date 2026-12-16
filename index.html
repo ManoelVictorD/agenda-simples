@@ -47,7 +47,7 @@
       </div>
       <div class="navegacao-dia">
         <button type="button" id="dia-anterior" class="btn fantasma" aria-label="Dia anterior">←</button>
-        <input type="date" id="campo-data" aria-label="Data da agenda">
+        <input type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd/mm/aaaa" id="campo-data" aria-label="Data da agenda em dd/mm/aaaa">
         <button type="button" id="dia-seguinte" class="btn fantasma" aria-label="Próximo dia">→</button>
         <button type="button" id="dia-hoje" class="btn fantasma">Hoje</button>
       </div>
@@ -69,7 +69,7 @@
         <label>WhatsApp (DDD + número) <input name="phone" required maxlength="20" inputmode="tel" autocomplete="off" placeholder="11 98765-4321"></label>
         <label>Profissional <select name="professionalId" id="novo-profissional"></select></label>
         <label>Serviço <select name="serviceId" id="novo-servico"></select></label>
-        <label>Data <input name="date" type="date" required id="novo-data"></label>
+        <label>Data (dd/mm/aaaa) <input name="date" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd/mm/aaaa" required id="novo-data"></label>
         <label>Horário livre <select name="startMin" id="novo-horario"></select></label>
         <label class="largo">Observação <input name="note" maxlength="200" autocomplete="off" placeholder="Opcional"></label>
         <p class="erro" id="novo-erro" role="alert" hidden></p>
@@ -96,7 +96,7 @@
         <label>WhatsApp (DDD + número) <input name="phone" required maxlength="20" inputmode="tel" autocomplete="off"></label>
         <label>Serviço <select name="serviceId" id="espera-servico"></select></label>
         <label>Profissional (opcional) <select name="professionalId" id="espera-profissional"></select></label>
-        <label>Data desejada <input name="date" type="date" required id="espera-data"></label>
+        <label>Data desejada (dd/mm/aaaa) <input name="date" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd/mm/aaaa" required id="espera-data"></label>
         <label>Observação <input name="note" maxlength="200" autocomplete="off"></label>
         <p class="erro" id="espera-erro" role="alert" hidden></p>
         <div class="acoes largo"><button type="submit" class="btn primario">Entrar na lista</button></div>

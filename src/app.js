@@ -70,6 +70,29 @@ let dataAtual = hojeISO();
 let abaAtual = "agenda";
 
 const $ = (sel) => document.querySelector(sel);
+
+// Datas em pt-BR dd/mm/aaaa na tela, ISO por dentro: o input nativo de
+// data renderiza mm/dd/yyyy conforme o locale do navegador — inglês em
+// produto pt-BR (auditoria de design 16/12/2026).
+function isoDeBr(texto) {
+  const m = String(texto ?? "").trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!m) return "";
+  const d = new Date(Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1])));
+  return d.getUTCFullYear() === Number(m[3]) && d.getUTCMonth() === Number(m[2]) - 1 &&
+    d.getUTCDate() === Number(m[1]) ? `${m[3]}-${m[2]}-${m[1]}` : "";
+}
+function brDeIso(iso) {
+  const p = String(iso ?? "").split("-");
+  return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : "";
+}
+function mascaraDataBr(evento) {
+  const digitos = evento.target.value.replace(/\D/g, "").slice(0, 8);
+  evento.target.value = [digitos.slice(0, 2), digitos.slice(2, 4), digitos.slice(4)]
+    .filter(Boolean).join("/");
+}
+for (const sel of ["#campo-data", "#novo-data", "#espera-data"]) {
+  document.querySelector(sel)?.addEventListener("input", mascaraDataBr);
+}
 const esc = (valor) => String(valor ?? "")
   .replace(/&/g, "&amp;")
   .replace(/</g, "&lt;")
@@ -144,7 +167,7 @@ function renderAgenda() {
   $("#titulo-dia").textContent = tituloDia.charAt(0).toUpperCase() + tituloDia.slice(1);
   const s = dayStats(state, dataAtual);
   $("#subtitulo-dia").textContent = `${s.total} horário(s) no dia · expediente ${formatTime(state.business.openMin)}–${formatTime(state.business.closeMin)} · ${state.professionals.length} profissionais`;
-  $("#campo-data").value = dataAtual;
+  $("#campo-data").value = brDeIso(dataAtual);
   $("#nome-negocio").textContent = state.business.name;
 
   $("#grade-profissionais").innerHTML = state.professionals.map((prof) => {
@@ -195,7 +218,7 @@ function opcoesServicos(selecionado = "") {
 function atualizarHorariosLivres() {
   const profId = $("#novo-profissional").value;
   const svc = state.services.find((s) => s.id === $("#novo-servico").value);
-  const data = $("#novo-data").value || dataAtual;
+  const data = isoDeBr($("#novo-data").value) || dataAtual;
   const livres = svc ? freeSlots(state, profId, data, svc.minutes) : [];
   $("#novo-horario").innerHTML = livres.length === 0
     ? `<option value="">Sem horário livre nesta data</option>`
@@ -205,12 +228,12 @@ function atualizarHorariosLivres() {
 function renderFormulario() {
   $("#novo-profissional").innerHTML = opcoesProfissionais($("#novo-profissional").value);
   $("#novo-servico").innerHTML = opcoesServicos($("#novo-servico").value);
-  if (!$("#novo-data").value) $("#novo-data").value = dataAtual;
+  if (!$("#novo-data").value) $("#novo-data").value = brDeIso(dataAtual);
   atualizarHorariosLivres();
   $("#espera-servico").innerHTML = opcoesServicos($("#espera-servico").value);
   const opcoesEspera = `<option value="">Qualquer profissional</option>${opcoesProfissionais($("#espera-profissional").value)}`;
   $("#espera-profissional").innerHTML = opcoesEspera;
-  if (!$("#espera-data").value) $("#espera-data").value = dataAtual;
+  if (!$("#espera-data").value) $("#espera-data").value = brDeIso(dataAtual);
 }
 
 function renderLembretes() {
@@ -396,7 +419,9 @@ $("#dia-anterior").addEventListener("click", () => deslocarDia(-1));
 $("#dia-seguinte").addEventListener("click", () => deslocarDia(1));
 $("#dia-hoje").addEventListener("click", () => { dataAtual = hojeISO(); render(); });
 $("#campo-data").addEventListener("change", (e) => {
-  if (e.target.value) { dataAtual = e.target.value; render(); }
+  const iso = isoDeBr(e.target.value);
+  if (iso) { dataAtual = iso; render(); }
+  else { e.target.value = brDeIso(dataAtual); }
 });
 for (const sel of ["#novo-profissional", "#novo-servico", "#novo-data"]) {
   $(sel).addEventListener("change", atualizarHorariosLivres);
@@ -405,6 +430,7 @@ for (const sel of ["#novo-profissional", "#novo-servico", "#novo-data"]) {
 $("#form-novo").addEventListener("submit", (evento) => {
   evento.preventDefault();
   const dados = Object.fromEntries(new FormData(evento.target).entries());
+  dados.date = isoDeBr(dados.date);
   dados.startMin = dados.startMin === "" ? null : Number(dados.startMin);
   const erro = $("#novo-erro");
   const sucesso = $("#novo-sucesso");
@@ -430,7 +456,7 @@ $("#form-novo").addEventListener("submit", (evento) => {
   dataAtual = novo.date;
   salvar();
   evento.target.reset();
-  $("#novo-data").value = dataAtual;
+  $("#novo-data").value = brDeIso(dataAtual);
   render();
   sucesso.textContent = `Agendado: ${novo.client}, ${formatDateLong(novo.date)} às ${formatTime(novo.startMin)}. O lembrete já entrou na fila anti-falta.`;
   sucesso.hidden = false;
@@ -440,6 +466,7 @@ $("#form-novo").addEventListener("submit", (evento) => {
 $("#form-espera").addEventListener("submit", (evento) => {
   evento.preventDefault();
   const dados = Object.fromEntries(new FormData(evento.target).entries());
+  dados.date = isoDeBr(dados.date);
   const erro = $("#espera-erro");
   erro.hidden = true;
   const validacao = validateWaitlistInput(dados, state, { hojeISO: hojeISO() });
@@ -454,7 +481,7 @@ $("#form-espera").addEventListener("submit", (evento) => {
   });
   salvar();
   evento.target.reset();
-  $("#espera-data").value = dataAtual;
+  $("#espera-data").value = brDeIso(dataAtual);
   render();
   avisar("Cliente entrou na lista de espera.");
 });
