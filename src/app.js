@@ -208,7 +208,8 @@ function renderFormulario() {
   if (!$("#novo-data").value) $("#novo-data").value = dataAtual;
   atualizarHorariosLivres();
   $("#espera-servico").innerHTML = opcoesServicos($("#espera-servico").value);
-  $("#espera-profissional").innerHTML = `<option value="">Qualquer profissional</option>` + opcoesProfissionais($("#espera-profissional").value);
+  const opcoesEspera = `<option value="">Qualquer profissional</option>${opcoesProfissionais($("#espera-profissional").value)}`;
+  $("#espera-profissional").innerHTML = opcoesEspera;
   if (!$("#espera-data").value) $("#espera-data").value = dataAtual;
 }
 

@@ -55,7 +55,11 @@ jobs:
           fi
 
       - name: Testes (node:test)
-        run: npm test
+        run: npm run test:coverage
+      - name: Mutacao dirigida + orcamento de performance (onda 6)
+        run: |
+          npm run mutation
+          npm run perf-budget
 
       - name: Build (site estático)
         run: npm run build
