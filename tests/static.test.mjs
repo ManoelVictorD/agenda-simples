@@ -50,7 +50,7 @@ test("identidade visual própria: violeta/lavanda/coral; nada da Armadaine", () 
   const css = readFileSync(join(RAIZ, "styles.css"), "utf-8").toLowerCase();
   assert.ok(css.includes("#5b21b6"), "violeta presente");
   assert.ok(css.includes("#f4effa"), "lavanda presente");
-  assert.ok(css.includes("#e5484d"), "coral presente");
+  assert.ok(css.includes("#c62f36"), "coral presente (tom AA, axe 17/12)");
   const tudo = listar(RAIZ, [".html", ".css", ".js", ".mjs"])
     .filter((a) => !a.includes("/tests/") && !a.includes("/dist/"))
     .map((a) => readFileSync(a, "utf-8"))

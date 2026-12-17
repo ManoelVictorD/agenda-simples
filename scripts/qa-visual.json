@@ -1,0 +1,7 @@
+{
+  "serve": ".",
+  "base": "/",
+  "tools": ".",
+  "maxDiff": 0.08,
+  "estados": "agenda-simples"
+}

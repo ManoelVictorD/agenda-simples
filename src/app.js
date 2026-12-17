@@ -333,6 +333,7 @@ function renderEquipe() {
 }
 
 function render() {
+  document.querySelector('#estado-carregando')?.remove();
   renderKpis();
   renderAgenda();
   renderFormulario();

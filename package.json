@@ -16,10 +16,14 @@
     "console-check": "node scripts/console-check.mjs",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='src/lib/*.mjs' --test-coverage-include='server/*.mjs' --test-coverage-lines=95 --test-coverage-branches=88 --test-coverage-functions=95 tests/*.test.mjs",
     "mutation": "node scripts/mutation-check.mjs",
-    "perf-budget": "node scripts/perf-budget.mjs"
+    "perf-budget": "node scripts/perf-budget.mjs",
+    "qa-visual": "node scripts/qa-visual.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
     "axe-core": "4.14.1",
-    "jsdom": "27.4.0"
+    "jsdom": "27.4.0",
+    "playwright-core": "1.65.2",
+    "typescript": "5.9.3"
   }
 }
