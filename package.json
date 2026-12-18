@@ -18,7 +18,10 @@
     "mutation": "node scripts/mutation-check.mjs",
     "perf-budget": "node scripts/perf-budget.mjs",
     "qa-visual": "node scripts/qa-visual.mjs",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "teclado-check": "node scripts/teclado-check.mjs",
+    "format-check": "node scripts/format-check.mjs",
+    "lint": "node scripts/lint-real.mjs"
   },
   "devDependencies": {
     "axe-core": "4.14.1",
