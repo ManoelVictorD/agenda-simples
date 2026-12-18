@@ -188,3 +188,4 @@ dependencies:
         commit: 'sha1-8e8c483db84b4bee98b60c0593521ed34d9990e8'
         owner_id: 44036562
         repo_id: 197814629
+# Dependências transitivas verificadas lendo o release.yml/yaml de cada ação
