@@ -86,3 +86,5 @@ Evidência: baselines 1440/768/390 olhadas, folha de contato do grupo (desktop+m
 - Causa/correcao: gh-workflows-ativos: workflow CI estava disabled_manually e foi reativado via API (PUT actions/workflows/<id>/enable, HTTP 204) antes deste push; preventivo race de caminho em scripts/format-check.mjs, scripts/lint-real.mjs: Dirent (withFileTypes), symlink nao seguido, leitura por fd com fstatSync/O_NOFOLLOW, mesmo comportamento e saida.
 - Verificacao: diff conferido arquivo a arquivo, scripts alterados executados localmente quando aplicavel e CI no HEAD deste commit acompanhado ate concluir; alertas CodeQL nao-Scorecard abertos conferidos apos o run.
 - AUD-01..09: PASSA na ultima ocorrencia registrada (auditoria de 2026-12-19), sem regressao introduzida por esta correcao.
+
+- Correcao na mesma passada (CI reativado): serve.mjs nao servia a11y-elevacao.css de public/ sem dist/ (404 no console-check/QA) e o snapshot estrutural nao tinha o id conteudo do skip-link; allowlist e resolucao public/ corrigidas e snapshot atualizado.

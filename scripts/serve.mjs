@@ -23,7 +23,7 @@ const TIPOS = {
 };
 // Allowlist da demo (mesma lista do build). Sem dist/, "public/" é a raiz
 // lógica do .well-known.
-const ARQUIVOS = new Set(["index.html", "styles.css", "frame-buster.js", "favicon.svg"]);
+const ARQUIVOS = new Set(["index.html", "styles.css", "a11y-elevacao.css", "frame-buster.js", "favicon.svg"]);
 function permitido(relativo) {
   const partes = relativo.split("/");
   if (partes.some((parte) => parte.startsWith(".") && parte !== ".well-known")) return false;
@@ -44,7 +44,9 @@ const servidor = createServer(async (req, res) => {
       res.end("not found");
       return;
     }
-    const arquivo = !TEM_DIST && relativo === ".well-known/security.txt"
+    // Sem dist/, public/ e a raiz logica (build copia public/ para a
+    // raiz de dist/): security.txt e a11y-elevacao.css moram la.
+    const arquivo = !TEM_DIST && (relativo === ".well-known/security.txt" || relativo === "a11y-elevacao.css")
       ? join(BASE, "public", relativo)
       : join(BASE, relativo);
     const conteudo = await readFile(arquivo);
