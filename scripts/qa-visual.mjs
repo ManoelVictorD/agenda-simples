@@ -123,9 +123,11 @@ async function servir() {
       const file = join(dir, normalize(path).replace(/^(\.\.[/\\])+/, ''));
       let body;
       try { body = readFileSync(file); } catch {
+        try { body = readFileSync(join(dir, 'public', normalize(path).replace(/^(\.\.[/\\])+/, ''))); } catch {
         if (extname(path) && extname(path) !== '.html') { res.writeHead(404); res.end('not found'); return; }
         body = readFileSync(join(dir, 'index.html'));
         res.writeHead(200, { 'content-type': MIME['.html'] }); res.end(body); return;
+        }
       }
       res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream' });
       res.end(body);
