@@ -9,7 +9,7 @@ let alvo = null;
   else if (n === 'index.html' && !alvo) alvo = p; } })('.');
 if (!alvo) { console.error('sem index.html'); process.exit(1); }
 const html = readFileSync(alvo, 'utf8');
-const cssExt = (() => { try { return readFileSync(join(alvo, '..', 'a11y-elevacao.css'), 'utf8'); } catch { return ''; } })();
+const cssExt = (() => { try { return readFileSync(join(alvo, '..', 'public', 'a11y-elevacao.css'), 'utf8'); } catch { return ''; } })();
 const tudo = html + cssExt;
 const erros = [];
 if (!html.includes('skip-link')) erros.push('sem skip link');

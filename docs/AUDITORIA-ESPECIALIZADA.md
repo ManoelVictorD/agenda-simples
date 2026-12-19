@@ -71,6 +71,16 @@ Específico deste repo: dashboard de ocupação: tradingview/lightweight-charts 
 
 Evidência: baselines 1440/768/390 olhadas, folha de contato do grupo (desktop+mobile) sem padrão repetido, qa-visual/axe/console-zero no CI e suíte do repo.
 
+## Correção 2026-12-19 (AUD-05 e AUD-04)
+
+- HEAD base auditado: `4a571938b7663125aa68d810b6823a138f93559f`.
+- Erro AUD-05: `a11y-elevacao.css` respondia 404 ao vivo nos 3 tamanhos, com erro de console. O arquivo estava na raiz do repo e o Pages publica `dist/`, gerado por `scripts/build.mjs`, que copia `public/` para a raiz do artefato.
+- Correção: o arquivo foi movido para `public/a11y-elevacao.css` e `scripts/teclado-check.mjs` passou a ler desse caminho. Build local gera `dist/a11y-elevacao.css`.
+- Erro AUD-04: CLS confirmado servindo localmente sem interceptação, 0,734 no desktop, 0,806 no tablet e 0,653 no mobile. As fontes do deslocamento eram o skeleton em fluxo removido no primeiro render e as áreas vazias que preenchem depois (subtítulo, KPIs, grade de profissionais, nome do negócio e selo de lembretes).
+- Correção: o estado carregando virou overlay fixo fora do fluxo e as áreas que preenchem ganharam altura reservada por tamanho de tela.
+- Evidência depois, servindo `dist/` localmente nos 3 tamanhos: console com zero erros, overflow horizontal zero e CLS 0,013 no desktop, 0,040 no tablet e 0 no mobile. Screenshot mobile olhado com a rubrica de sobreposição, corte e overflow: limpo.
+- Regressão nomeada pelo erro: `tests/regressao-404-cls-2026-12-19.test.mjs`.
+
 ## Onda G1 2026-12-19 — classes novas (wf-codeql-linguagens, gh-workflows-ativos)
 
 - Causa/correcao: gh-workflows-ativos: workflow CI estava disabled_manually e foi reativado via API (PUT actions/workflows/<id>/enable, HTTP 204) antes deste push; preventivo race de caminho em scripts/format-check.mjs, scripts/lint-real.mjs: Dirent (withFileTypes), symlink nao seguido, leitura por fd com fstatSync/O_NOFOLLOW, mesmo comportamento e saida.

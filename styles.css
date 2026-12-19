@@ -52,7 +52,9 @@ h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; }
 .selo {
   background: var(--coral); color: #fff; border-radius: 999px;
   font-size: 12px; font-weight: 700; padding: 1px 8px;
+  min-width: 23px; min-height: 16px; text-align: center;
 }
+#nome-negocio { min-height: 18px; }
 .rail-rodape { margin-top: auto; font-size: 13px; }
 .rail-rodape .miudo { color: #b7a6dd; line-height: 1.45; }
 
@@ -60,7 +62,7 @@ h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; }
 .conteudo { padding: 30px 36px 40px; max-width: 1180px; width: 100%; margin: 0 auto; }
 .topo { display: flex; justify-content: space-between; align-items: end; gap: 18px; flex-wrap: wrap; }
 .topo h1 { margin: 0; font-size: 34px; color: var(--violeta-escuro); }
-.subtitulo { margin: 6px 0 0; color: var(--texto-suave); }
+.subtitulo { margin: 6px 0 0; color: var(--texto-suave); min-height: 22px; }
 .navegacao-dia { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: 100%; }
 .navegacao-dia input { flex: 1 1 150px; min-width: 0; }
 input, select {
@@ -82,7 +84,7 @@ input:focus, select:focus { outline: 2px solid var(--violeta); outline-offset: 1
 .btn.perigo { background: #fff; border-color: #f3c2c4; color: #b4232a; }
 .btn.pequeno { padding: 6px 11px; font-size: 13px; }
 
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 14px; margin: 24px 0; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 14px; margin: 24px 0; min-height: 115px; }
 .kpi {
   background: var(--cartao); border-radius: var(--raio); padding: 16px 18px;
   box-shadow: var(--sombra); border-top: 4px solid var(--violeta);
@@ -102,7 +104,7 @@ input:focus, select:focus { outline: 2px solid var(--violeta); outline-offset: 1
 .ajuda { color: var(--texto-suave); line-height: 1.55; margin-top: -6px; }
 
 /* Colunas por profissional */
-.grade-profissionais { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 16px; margin-bottom: 26px; }
+.grade-profissionais { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 16px; margin-bottom: 26px; min-height: 326px; }
 .coluna-prof { border: 1.5px solid var(--lavanda-borda); border-radius: var(--raio); overflow: hidden; }
 .coluna-prof header { padding: 12px 16px; color: #fff; }
 .coluna-prof header strong { display: block; font-size: 16px; }
@@ -179,6 +181,10 @@ input:focus, select:focus { outline: 2px solid var(--violeta); outline-offset: 1
   .rail { position: static; height: auto; }
   .nav { flex-direction: row; flex-wrap: wrap; }
   .conteudo { padding: 22px 16px 34px; }
+  .topo h1 { min-height: 76px; }
+  .subtitulo { min-height: 44px; }
+  .kpis { min-height: 409px; }
+  .grade-profissionais { min-height: 548px; }
   .grafico-semana { gap: 6px; }
 }
 
@@ -210,10 +216,13 @@ input:focus, select:focus { outline: 2px solid var(--violeta); outline-offset: 1
 .altura-95 { height: 95%; }
 .altura-100 { height: 100%; }
 
-/* Estado carregando (A95): skeleton com altura reservada, sem layout
-   shift; removido pelo script assim que a interface monta. */
-.estado-carregando { display: grid; gap: 10px; padding: 18px; margin: 0 0 16px;
-  border: 1px solid rgba(127,127,127,.35); border-radius: 12px; }
+/* Estado carregando (A95): overlay fixo fora do fluxo, para a remoção
+   do skeleton não empurrar o conteúdo (CLS confirmado em 2026-12-19:
+   0,653 no mobile servindo localmente). Removido no primeiro render. */
+.estado-carregando { position: fixed; inset: 0; z-index: 9999;
+  display: grid; align-content: center; gap: 10px; padding: 18px;
+  background: var(--lavanda); color: var(--texto); }
+.estado-carregando .skeleton { width: min(420px, 100%); }
 .estado-carregando p { margin: 0; font-weight: 600; }
 .estado-carregando .skeleton { height: 14px; border-radius: 7px;
   background: rgba(127,127,127,.28); animation: estado-pulso 1.2s ease-in-out infinite; }
