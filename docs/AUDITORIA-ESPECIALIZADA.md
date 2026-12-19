@@ -88,3 +88,5 @@ Evidência: baselines 1440/768/390 olhadas, folha de contato do grupo (desktop+m
 - AUD-01..09: PASSA na ultima ocorrencia registrada (auditoria de 2026-12-19), sem regressao introduzida por esta correcao.
 
 - Correcao na mesma passada (CI reativado): serve.mjs nao servia a11y-elevacao.css de public/ sem dist/ (404 no console-check/QA) e o snapshot estrutural nao tinha o id conteudo do skip-link; allowlist e resolucao public/ corrigidas e snapshot atualizado.
+
+- Correcao na mesma passada (CI reativado): QA visual reprovava por diff de screenshot de 15,9% a 22,2% (teto 8%) apos as mudancas de layout; baselines adotadas do artefato do runner apos revisao visual dos 3 viewports (sem sobreposicao nem corte, axe 0, overflow 0).
