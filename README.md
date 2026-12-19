@@ -6,6 +6,10 @@ Clínica e salão perdem dinheiro toda semana com falta sem aviso: o horário fi
 
 **Demonstração ao vivo:** https://manoelvictord.github.io/agenda-simples/
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual-baselines/desktop.png)
+
 ## O que faz
 
 - **Agenda do dia multi-profissional** — coluna por profissional, expediente configurável, serviços com duração e preço.
