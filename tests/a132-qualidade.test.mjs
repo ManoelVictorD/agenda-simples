@@ -1,4 +1,5 @@
 // @vitest-environment node
+/* global fetch, AbortSignal, setTimeout */
 // A132 (20/12/2026): qualidade executavel gerada da superficie real do repo.
 // Injecao de falha de rede (simula latencia, corte e timeout), inventario
 // de endpoints reconciliado contra API sombra e contrato de dados que

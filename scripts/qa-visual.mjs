@@ -31,6 +31,21 @@ const MAX_DIFF = cfg.maxDiff ?? 0.08;
 const BASELINES = join(RAIZ, 'tests', 'visual-baselines');
 const ACTUAL = join(RAIZ, 'visual-actual');
 const atualizar = process.argv.includes('--update-baselines');
+// Data fixa do QA visual: a tela e a seed sao relativas a hoje (titulo com
+// dia da semana muda de largura e empurra o layout), entao sem fixar a data
+// a baseline reprova a cada virada de dia sem nenhuma regressao real.
+const DATA_FIXA_QA = '2026-12-19T12:00:00';
+async function fixarData(page) {
+  await page.addInitScript((iso) => {
+    const RealDate = Date;
+    const fixa = new RealDate(iso).getTime();
+    class DataFixa extends RealDate {
+      constructor(...args) { super(...(args.length ? args : [fixa])); }
+      static now() { return fixa; }
+    }
+    window.Date = DataFixa;
+  }, DATA_FIXA_QA);
+}
 const requireTools = createRequire(join(RAIZ, cfg.tools || '.', 'package.json'));
 const { chromium } = requireTools('playwright-core');
 const axePath = requireTools.resolve('axe-core/axe.min.js');
@@ -177,6 +192,7 @@ try {
     page.on('pageerror', (e) => mensagens.push(`pageerror: ${e}`));
     page.on('requestfailed', (r) => mensagens.push(`requestfailed: ${r.url()} ${r.failure()?.errorText ?? ''}`));
     await aplicarMock(page);
+    await fixarData(page);
     await page.goto(url, { waitUntil: 'load', timeout: 30000 });
     await page.waitForTimeout(900);
     const qa = await page.evaluate(() => ({
@@ -226,6 +242,7 @@ try {
       if (!/Failed to load resource/.test(m.text())) erros.push(`${m.type()}: ${m.text()}`);
     });
     try {
+      await fixarData(page);
       await exercitarEstados(page, url);
       console.log('estados: carregando/vazio/erro exercitados OK');
     } catch (e) { falhas.push(`estados: ${e.message}`); }
