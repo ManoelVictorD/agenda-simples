@@ -2,3 +2,97 @@
 .skip-link{position:absolute;left:-9999px;top:0;padding:.6rem 1rem;background:#111827;color:#fff;z-index:9999}
 .skip-link:focus{left:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* ESP-16 acessibilidade: modo de cores forçadas (contraste alto do
+   sistema, como o do Windows). Nesse modo a cor de fundo autoral some,
+   então borda, foco e estado usam cores do sistema e nenhuma informação
+   depende só de cor de fundo. O ajuste de cor forçada nunca é desligado: a
+   paleta escolhida pela pessoa nunca é anulada. */
+@media (forced-colors: active) {
+  * {
+    border-color: CanvasText;
+    box-shadow: none;
+    text-shadow: none;
+  }
+  body {
+    background: Canvas;
+    color: CanvasText;
+  }
+  a {
+    color: LinkText !important;
+    text-decoration: underline;
+  }
+  button,
+  [role="button"] {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonText !important;
+  }
+  input,
+  select,
+  textarea {
+    background: Field;
+    color: FieldText;
+    border: 1px solid FieldText !important;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: Highlight;
+  }
+  :focus-visible {
+    outline: 3px solid Highlight !important;
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: Highlight;
+    color: HighlightText;
+  }
+  [aria-current],
+  [aria-selected="true"],
+  [aria-pressed="true"] {
+    outline: 2px solid Highlight !important;
+    outline-offset: 1px;
+  }
+  :disabled,
+  [aria-disabled="true"] {
+    color: GrayText;
+    border-color: GrayText;
+  }
+  [class*="selo"],
+  [class*="status"],
+  [class*="alerta"],
+  [class*="carimbo"],
+  [class*="etiqueta"],
+  [class*="badge"],
+  [class*="chip"] {
+    border: 1px solid CanvasText !important;
+  }
+  canvas,
+  svg,
+  img {
+    forced-color-adjust: auto;
+  }
+  canvas,
+  svg {
+    border: 1px solid CanvasText !important;
+    color: CanvasText;
+  }
+  table,
+  th,
+  td,
+  hr,
+  fieldset,
+  dialog,
+  details,
+  progress {
+    border-color: CanvasText;
+  }
+  mark {
+    background: Highlight;
+    color: HighlightText;
+  }
+  .skip-link {
+    background: Canvas;
+    color: CanvasText;
+    border: 2px solid Highlight;
+  }
+}
