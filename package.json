@@ -21,7 +21,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "teclado-check": "node scripts/teclado-check.mjs",
     "format-check": "node scripts/format-check.mjs",
-    "lint": "node scripts/lint-real.mjs"
+    "lint": "node scripts/lint-real.mjs",
+    "design-lint": "node scripts/design-lint.mjs"
   },
   "devDependencies": {
     "axe-core": "4.14.1",
