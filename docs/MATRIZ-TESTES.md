@@ -14,7 +14,7 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Sistema | evidência | fluxo completo exercitado pela suíte + demo publicada |
 | E2E/UI | evidência | navegador real no CI (console silencioso A39/E2E) |
 | Acessibilidade | evidência | axe-core 4.14.1 real (0 critical/serious) na suite/job CI — onda 6 |
-| Visual/regressão | evidência | snapshot estrutural visual-regression versionado + teste — onda 6 (screenshot pixel segue GAP) |
+| Visual/regressão | evidência | job qa-visual em .github/workflows/ci.yml (check QA visual (axe + console zero + screenshot 3 viewports) success no HEAD conferido em 2026-12-22) roda scripts/qa-visual.mjs, que compara o screenshot por pixel com tests/visual-baselines/desktop.png, tablet.png e mobile.png, teto de diff de 8% em scripts/qa-visual.json; snapshot estrutural versionado segue como complemento |
 | Performance | evidência | performance budget em bytes com teto ratchet no CI — onda 6 |
 | Carga | evidência | teste novo ESP-14 2026-12-21 em tests/esp14-qa.test.mjs rodando no CI: carga sustentada local com p95 e erro medidos sobre o artefato servido localmente |
 | Estresse | evidência | teste novo ESP-14 2026-12-21 em tests/esp14-qa.test.mjs rodando no CI: estresse além da carga esperada sem erro 5xx sobre o artefato servido localmente |
@@ -55,8 +55,7 @@ Pausa design 10:26 respeitada: nenhuma mudança visual/interface; axe/visual
 são testes sobre a UI existente. coverage node:test thresholds lines95/branches88/functions95 (medido 98,8/92,0/99,1); mutacao dirigida 3 break 100; axe+visual snapshot; perf budget; innerHTML 13 ocorrencias todas com esc() ratchet (refatoracao DOM aguarda pausa design); frescor N/A sem arquivos de dados (seed em codigo).
 Snapshot local: coleta por tarball do HEAD remoto + .git sincronizado em
 ~/workspace/github-repos após o push (verificação piso-*).
-Restante honesto: GAPs das demais camadas seguem abertos com dono/prazo;
-screenshot pixel, pentest, dispositivo e responsivo não são declarados.
+Restante honesto atualizado em 2026-12-22 (frente C1 visual): o texto anterior era da onda 6 e contradizia a tabela. Screenshot pixel tem gate real citado na linha Visual/regressão. Pentest, dispositivo e responsivo constam nas linhas próprias da tabela, sem GAP aberto nesta matriz.
 
 ## Resolução ESP-14 QA — 2026-12-21 (ordem do Manoel: tudo integral)
 
