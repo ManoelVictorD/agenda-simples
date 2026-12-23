@@ -155,7 +155,8 @@ describe("ESP-14 property-based com semente fixa", () => {
     }
   });
   it("ids unicos e links internos resolvem para arquivos reais", () => {
-    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+    // Só atributo id de verdade, nunca data-id (AUD-04, 2026-12-23).
+    const ids = [...html.matchAll(/(?<![-\w])id="([^"]+)"/g)].map((m) => m[1]);
     expect(new Set(ids).size).toBe(ids.length);
     const baseDir = CFG.html && CFG.html.includes("/")
       ? CFG.html.slice(0, CFG.html.lastIndexOf("/")) : "";

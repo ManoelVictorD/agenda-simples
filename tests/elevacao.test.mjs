@@ -46,7 +46,9 @@ describe('elevacao onda 6 — axe, visual, performance, innerHTML', () => {
   });
 
   it('visual-regression: estrutura da pagina igual ao snapshot versionado', () => {
-    const ids = [...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
+    // Só atributo id de verdade: data-id dos cartões pré-renderizados
+    // (AUD-04, 2026-12-23) não é id e se repete por agendamento.
+    const ids = [...html.matchAll(/(?<![-\w])id="([^"]+)"/g)].map((m) => m[1]);
     const titulos = [...html.matchAll(/<h([1-6])[ >]/g)].map((m) => m[1]);
     const titulo = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
     expect({ ids, titulos, titulo }).toEqual(
