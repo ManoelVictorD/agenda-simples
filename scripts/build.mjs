@@ -11,7 +11,7 @@ import { join } from "node:path";
 const RAIZ = new URL("..", import.meta.url).pathname;
 const DIST = join(RAIZ, "dist");
 
-const COPIAR = ["index.html", "styles.css", "frame-buster.js", "favicon.svg", "src", "public"];
+const COPIAR = ["index.html", "styles.css", "sem-js.css", "frame-buster.js", "favicon.svg", "src", "public"];
 
 async function copiar(origem, destino) {
   const info = await stat(origem);

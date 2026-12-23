@@ -4,6 +4,6 @@
     "index.html",
     "styles.css"
   ],
-  "maxBytes": 80583,
-  "nota": "medido 70073 bytes em 16/12/2026 +15% ratchet; meta: reduzir"
+  "maxBytes": 93273,
+  "nota": "medido 91444 bytes em 23/12/2026 após a pré-renderização do estado inicial (AUD-04, CLS zero nas 10 larguras), teto medido +2% ratchet; o HTML inicial maior (26265 bytes, cerca de 4,9 KB gzip) troca bytes por estabilidade de layout e conteúdo sem JavaScript; meta: reduzir"
 }

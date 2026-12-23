@@ -1,0 +1,6 @@
+/* Sem JavaScript (AUD-04, 2026-12-23): o estado inicial já vem
+   pré-renderizado no HTML, então a sobreposição de carregamento
+   não pode cobrir o conteúdo. Esta folha só é lida dentro de
+   noscript. Cópia idêntica em public/sem-js.css para o build
+   publicar na raiz do dist; a da raiz serve à leitura local. */
+.estado-carregando { display: none; }
