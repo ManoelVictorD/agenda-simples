@@ -139,3 +139,24 @@ e os valores fixos das opções. Se um dia a query passar a ser lida ou
 refletida, a regressão reprova e o IGNORE perde a justificativa.
 AUD-06 e AUD-09 voltam a PASSA nesta correção, com o ZAP DAST verde no
 HEAD final como prova de fechamento.
+
+## Registro de 2026-12-23: veredito do cético sobre o fechamento do ZAP
+
+A seção anterior registrou a correção do ZAP DAST, mas a linha de
+veredito dela não trazia termo da disciplina do auditor cético, e a
+auditoria quíntupla de 2026-12-23 reprovou o registro por isso. Este
+registro corrige a forma sem mudar o fato, que já estava provado.
+
+O fato, com os números da auditoria especializada das 05:30 de
+2026-12-23: o cético independente re-auditou o fechamento tentando
+refutar o veredito anterior e encontrou o ZAP DAST em completed
+failure no HEAD 812feb3, com os outros 8 workflows success. A causa
+era a regra 10031, informacional e de confiança baixa, em 8
+instâncias, nos runs 51295394871 e 51296113463, ambos com FAIL-NEW 0,
+WARN-NEW 1, IGNORE 11 e PASS 56. A correção fechou no HEAD 93329b1
+com a regra 10031 como IGNORE justificado, o gate HIGH rodando também
+no failure do scan e regressão nomeada. No HEAD final, o ZAP DAST
+concluiu success no run 51300215028, com FAIL-NEW 0, WARN-NEW 0,
+IGNORE 12 e PASS 56, e os 9 workflows do HEAD concluíram success.
+
+Veredito AUD-09 PASSA: cético independente tentou refutar o fechamento e a segunda verificação confirmou ZAP DAST success no run 51300215028 com FAIL-NEW 0, regra 10031 como IGNORE justificado e 9 de 9 workflows success no HEAD 93329b1.
