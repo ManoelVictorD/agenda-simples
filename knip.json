@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/app.js",
+    "frame-buster.js",
+    "scripts/*.mjs",
+    "tests/**/*.mjs"
+  ],
+  "project": [
+    "src/**/*.js",
+    "src/**/*.mjs",
+    "server/**/*.mjs",
+    "scripts/**/*.mjs"
+  ],
+  "ignoreDependencies": [
+    "playwright-core"
+  ]
+}

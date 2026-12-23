@@ -59,6 +59,8 @@ jobs:
             exit 1
           fi
 
+      - name: Código morto e dependência sem uso (Knip)
+        run: npm run knip
       - name: Typecheck (tsc checkJs)
         run: npm run typecheck
       - name: Testes (node:test)

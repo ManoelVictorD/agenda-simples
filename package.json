@@ -22,11 +22,13 @@
     "teclado-check": "node scripts/teclado-check.mjs",
     "format-check": "node scripts/format-check.mjs",
     "lint": "node scripts/lint-real.mjs",
-    "design-lint": "node scripts/design-lint.mjs"
+    "design-lint": "node scripts/design-lint.mjs",
+    "knip": "knip"
   },
   "devDependencies": {
     "axe-core": "4.14.1",
     "jsdom": "27.4.0",
+    "knip": "6.57.0",
     "playwright-core": "1.65.2",
     "typescript": "5.9.3"
   }
