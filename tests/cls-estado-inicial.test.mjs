@@ -20,6 +20,17 @@ describe('CLS do estado inicial (AUD-04, 2026-12-23)', () => {
     assert.match(html, /class="cartao"/);
   });
 
+  it('nenhum telefone fictício pré-renderizado parece cartão (ZAP 10062)', () => {
+    // O ZAP reprova número de 13 dígitos válido por Luhn como PII.
+    const luhn = (n) => [...n].reverse().reduce((soma, ch, i) => {
+      let d = Number(ch);
+      if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; }
+      return soma + d;
+    }, 0) % 10 === 0;
+    const sequencias = ler('index.html').match(/\d{13,19}/g) ?? [];
+    assert.deepEqual(sequencias.filter(luhn), []);
+  });
+
   it('carregando continua sobreposição fixa fora do fluxo', () => {
     assert.match(ler('styles.css'), /\.estado-carregando \{ position: fixed; inset: 0;/);
     assert.match(ler('index.html'), /id="estado-carregando"/);
