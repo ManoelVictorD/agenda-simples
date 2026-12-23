@@ -45,6 +45,10 @@ jobs:
       # A ação gera report_json.json por padrão (não passar -J em cmd_options:
       # o segundo -J sobrescreve o da ação e o upload do artefato falha).
       - name: Gate — falha somente em HIGH (A43)
+        # Roda mesmo quando o scan reprova por alerta fora das regras
+        # (fail_action), para o log sempre trazer a contagem por risco.
+        # Sem isto o gate era pulado justamente no failure (2026-12-23).
+        if: ${{ !cancelled() }}
         run: |
           python3 - <<'PY'
           import json, sys

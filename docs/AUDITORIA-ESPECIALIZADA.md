@@ -96,3 +96,46 @@ Evidência: baselines 1440/768/390 olhadas, folha de contato do grupo (desktop+m
 Erro encontrado pela auditoria especializada das 05:30: CLS acima do orçamento de 0,1 em 1024 px, 1280 px e tablet em paisagem, com fontes SECTION.painel, DIV.navegacao-dia e FOOTER.rodape. Causa raiz provada servindo o snapshot local: nas larguras intermediárias de desktop a reserva de altura existente não cobria o topo que quebra em duas linhas, os indicadores em mais de uma fileira e a lista do dia, então o preenchimento pelo JavaScript depois da pintura empurrava painel e rodapé. Correção na causa, sem mudar a identidade: estado inicial de demonstração pré-renderizado no HTML, com topo, nome do negócio, selo de lembretes, indicadores, grade de profissionais, lista de agendamentos e opções dos formulários, e folha `sem-js.css` para o conteúdo aparecer sem JavaScript sem a sobreposição de carregamento cobrir a página. Regressão nomeada pelo erro em `tests/cls-estado-inicial.test.mjs`. Orçamento de bytes remedido e registrado em `scripts/perf-budget.json`, porque o HTML inicial maior troca bytes por estabilidade de layout.
 
 CLS antes, pela evidência da auditoria, e depois, remedido localmente servindo a pasta da interface nas dez larguras: 320 px de 0,000 para 0,000; 390 px de 0,000 para 0,000; 430 px de 0,000 para 0,000; 768 px de 0,034 para 0,000; 1024 px de 0,557 para 0,000; 1280 px de 0,584 para 0,000; 1440 px de 0,013 para 0,000; 1920 px de 0,006 para 0,000; celular em paisagem de 0,000 para 0,000; tablet em paisagem de 0,549 para 0,000. Na mesma medição: overflow horizontal zero nas dez larguras, axe sem violação critical ou serious em 390, 768 e 1440 px, console sem erro real e conteúdo inicial presente sem JavaScript. AUD-04 volta a PASSA nesta correção.
+
+## Correção pós-cético AUD-09 de 2026-12-23: ZAP DAST em failure
+
+Refutação do cético: no HEAD remoto `812feb3` o workflow ZAP DAST estava
+completed failure, com os outros 8 workflows success, incluindo CI e
+Deploy Pages. O HEAD andou depois para `e3dd6c6` (commit AUD-04 sobre
+telefone fictício) e o ZAP seguiu em failure também nesse HEAD, com os
+outros 8 workflows success.
+
+Causa raiz provada pelo log do job e pelo artefato
+`zap-baseline-report` dos dois HEADs (runs 51295394871 e 51296113463):
+FAIL-NEW 0, FAIL-INPROG 0, WARN-NEW 1, IGNORE 11, PASS 56. O único
+alerta fora das regras é a regra 10031, User Controllable HTML Element
+Attribute (Potential XSS), risco informacional e confiança baixa, em
+8 instâncias dos parâmetros professionalId, serviceId e startMin. Como
+o workflow usa fail_action true, qualquer alerta fora de
+`.zap/rules.tsv` reprova o job, e o passo de gate HIGH era pulado
+justamente nesse failure. O relatório tem 0 HIGH, então a baseline A43
+estava atendida no conteúdo e reprovada só pela regra informacional.
+O telefone fictício não era a causa: a regra 10062, PII Disclosure,
+está PASS nos dois relatórios.
+
+Falso positivo provado: os valores apontados (prof-ana, prof-bruno,
+svc-retorno e 510) são as opções fixas dos campos select no HTML
+estático, e as URLs foram geradas pelo spider do ZAP a partir do
+formulário. Nenhum código lê a query string: busca por
+location.search, URLSearchParams, location.hash e document.URL em
+index.html, src/app.js e frame-buster.js retorna zero ocorrências.
+Reprodução ao vivo em 2026-12-23: a página publicada aberta com
+professionalId, serviceId e startMin preenchidos com marcadores únicos
+não contém nenhum dos marcadores no conteúdo renderizado.
+
+Correção na mesma passada, sem afrouxar o fail_action e sem tocar a
+interface: regra 10031 registrada como IGNORE justificado em
+`.zap/rules.tsv`, com a prova resumida na própria linha; passo de gate
+HIGH do `.github/workflows/zap.yml` com condição de rodar também
+quando o scan reprova, para o log sempre trazer a contagem por risco;
+regressão em `tests/zap-10031-falso-positivo.test.mjs`, que trava o
+IGNORE justificado, o fail_action true, a ausência de leitura da query
+e os valores fixos das opções. Se um dia a query passar a ser lida ou
+refletida, a regressão reprova e o IGNORE perde a justificativa.
+AUD-06 e AUD-09 voltam a PASSA nesta correção, com o ZAP DAST verde no
+HEAD final como prova de fechamento.
