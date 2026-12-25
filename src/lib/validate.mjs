@@ -127,7 +127,7 @@ export function validateAppointmentInput(input, { professionals = [], services =
   const client = sanitizeText(src.client, 80);
   if (client.length < 2) erros.push("Informe o nome do cliente.");
   const phone = normalizePhone(src.phone);
-  if (!phone) erros.push("Telefone inválido — use DDD + número (celular com 9).");
+  if (!phone) erros.push("Telefone inválido, use DDD + número (celular com 9).");
   if (!isValidISODate(src.date)) erros.push("Data inválida.");
   const startMin = typeof src.startMin === "string" ? parseTime(src.startMin) : src.startMin;
   if (!isValidStartMin(startMin)) erros.push("Horário inválido.");
@@ -139,7 +139,7 @@ export function validateAppointmentInput(input, { professionals = [], services =
   // Criação só nasce ativo: concluído/faltou/cancelado são transições.
   if (!STATUS_ATIVOS.includes(status)) erros.push("Status inicial deve ser agendado ou confirmado.");
   if (hojeISO && isValidISODate(src.date) && src.date < hojeISO) {
-    erros.push("Data no passado — agendamento novo é para hoje ou depois.");
+    erros.push("Data no passado, agendamento novo é para hoje ou depois.");
   }
   if (business && service && isValidStartMin(startMin)) {
     const abre = Number.isInteger(business.openMin) ? business.openMin : 0;
@@ -171,7 +171,7 @@ export function validateWaitlistInput(input, { services = [], professionals = []
   const client = sanitizeText(src.client, 80);
   if (client.length < 2) erros.push("Informe o nome do cliente.");
   const phone = normalizePhone(src.phone);
-  if (!phone) erros.push("Telefone inválido — use DDD + número (celular com 9).");
+  if (!phone) erros.push("Telefone inválido, use DDD + número (celular com 9).");
   if (!isValidISODate(src.date)) erros.push("Data inválida.");
   const service = services.find((s) => s.id === src.serviceId);
   if (!service) erros.push("Serviço não encontrado.");
@@ -180,7 +180,7 @@ export function validateWaitlistInput(input, { services = [], professionals = []
     erros.push("Profissional não encontrado.");
   }
   if (hojeISO && isValidISODate(src.date) && src.date < hojeISO) {
-    erros.push("Data no passado — lista de espera é para hoje ou depois.");
+    erros.push("Data no passado, lista de espera é para hoje ou depois.");
   }
   if (erros.length > 0) return { ok: false, erros, valor: null };
   return {

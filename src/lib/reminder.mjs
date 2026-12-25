@@ -18,7 +18,7 @@ export function reminderMessage(state, appt) {
   const linhas = [
     `Olá, ${primeiroNome(appt.client)}! Aqui é da ${state.business.name}.`,
     `Passando para lembrar do seu horário: ${svc ? svc.name : "atendimento"}${prof ? ` com ${prof.name}` : ""}, ${formatDateLong(appt.date)}, às ${formatTime(appt.startMin)}.`,
-    "Você confirma a presença? Responda SIM para confirmar ou NÃO se precisar remarcar — assim conseguimos oferecer o horário para quem está na lista de espera.",
+    "Você confirma a presença? Responda SIM para confirmar ou NÃO se precisar remarcar, assim conseguimos oferecer o horário para quem está na lista de espera.",
     "Obrigado!",
   ];
   return linhas.join("\n");

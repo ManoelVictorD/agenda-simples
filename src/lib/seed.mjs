@@ -28,7 +28,7 @@ export function seedState(hojeISO) {
   return {
     version: 1,
     business: {
-      name: "Clínica Vitta — demonstração",
+      name: "Clínica Vitta, demonstração",
       openMin: 8 * 60,
       closeMin: 19 * 60,
       slotMinutes: 30,

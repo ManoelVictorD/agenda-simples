@@ -166,7 +166,7 @@ function renderAgenda() {
   const tituloDia = formatDateLong(dataAtual);
   $("#titulo-dia").textContent = tituloDia.charAt(0).toUpperCase() + tituloDia.slice(1);
   const s = dayStats(state, dataAtual);
-  $("#subtitulo-dia").textContent = `${s.total} horário(s) no dia · expediente ${formatTime(state.business.openMin)}–${formatTime(state.business.closeMin)} · ${state.professionals.length} profissionais`;
+  $("#subtitulo-dia").textContent = `${s.total} horário(s) no dia · expediente ${formatTime(state.business.openMin)} a ${formatTime(state.business.closeMin)} · ${state.professionals.length} profissionais`;
   $("#campo-data").value = brDeIso(dataAtual);
   $("#nome-negocio").textContent = state.business.name;
 
@@ -177,7 +177,7 @@ function renderAgenda() {
       : doDia.map((a) => {
           const svc = serviceOf(state, a);
           return `<div class="mini ${esc(a.status)} borda-${corClasse(prof.color)}">
-            <span class="hora">${formatTime(a.startMin)}–${formatTime(endMin(state, a))}</span>
+            <span class="hora">${formatTime(a.startMin)} a ${formatTime(endMin(state, a))}</span>
             <strong>${esc(a.client)}</strong><br>${esc(svc ? svc.name : "")} · ${esc(ROTULO_STATUS[a.status])}
           </div>`;
         }).join("");
@@ -208,7 +208,7 @@ function renderAgenda() {
 
 function opcoesProfissionais(selecionado = "") {
   return state.professionals.map((p) =>
-    `<option value="${esc(p.id)}" ${p.id === selecionado ? "selected" : ""}>${esc(p.name)} — ${esc(p.role)}</option>`).join("");
+    `<option value="${esc(p.id)}" ${p.id === selecionado ? "selected" : ""}>${esc(p.name)}, ${esc(p.role)}</option>`).join("");
 }
 function opcoesServicos(selecionado = "") {
   return state.services.map((s) =>
@@ -357,7 +357,7 @@ function mudarStatus(id, para) {
     return;
   }
   if (para === "agendado" && hasConflict(state, appt, appt.id)) {
-    avisar("O horário já foi ocupado por outro cliente — não dá para reativar.");
+    avisar("O horário já foi ocupado por outro cliente, não dá para reativar.");
     return;
   }
   appt.status = para;
@@ -368,7 +368,7 @@ function mudarStatus(id, para) {
     if (encaixes.length > 0) {
       const primeiro = encaixes[0];
       const link = waLink(primeiro.phone, waitlistMessage(state, primeiro, appt));
-      avisar(`Cancelado. ${primeiro.client} está na lista de espera e cabe neste horário — abra a lista de espera para chamar.`);
+      avisar(`Cancelado. ${primeiro.client} está na lista de espera e cabe neste horário, abra a lista de espera para chamar.`);
       if (link) window.open(link, "_blank", "noopener");
       return;
     }
@@ -518,7 +518,7 @@ $("#campo-importar").addEventListener("change", async (evento) => {
   const texto = await arquivo.text();
   const importado = deserializeState(texto);
   if (!importado) {
-    erro.textContent = "Arquivo inválido — nada foi alterado.";
+    erro.textContent = "Arquivo inválido, nada foi alterado.";
     erro.hidden = false;
     return;
   }
