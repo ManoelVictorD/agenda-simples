@@ -10,6 +10,7 @@ let tokens = {};
 try {
   tokens = JSON.parse(process.env.AGENDA_TOKENS ?? "{}");
 } catch {
+  console.error("AGENDA_TOKENS não é JSON válido: nenhum tenant será aceito até corrigir.");
   tokens = {};
 }
 if (!tokens || typeof tokens !== "object" || Array.isArray(tokens) || Object.keys(tokens).length === 0) {

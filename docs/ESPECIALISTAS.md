@@ -97,3 +97,33 @@ Evidência: baselines 1440/768/390 olhadas, folha de contato do grupo (desktop+m
   carregada fora de import (leitura do arquivo em `node_modules` ou
   `requireTools`), uso real que o knip não enxerga. Nenhum achado foi
   silenciado sem justificativa e o gate não foi enfraquecido.
+
+## ESP-15 a ESP-21 em 2026-12-26, Agenda Viva
+
+Clínica e salão não perdoam horário duplicado nem página fora do ar;
+foi com essa régua que cada disciplina foi conferida e corrigida.
+
+- ESP-15: N/A nomeado. A agenda não exibe imagem de conteúdo, nem
+  ícone raster versionado fora do manifesto; sem elemento de imagem
+  na página, srcset e sizes não têm superfície.
+- ESP-16: PASSA. Título único descreve agendamento anti-falta para
+  clínicas e salões, e a página é uma só; as trocas internas de
+  estado não são vistas com endereço próprio.
+- ESP-17: PASSA com correção. A varredura encontrou três silêncios:
+  duas limpezas de rota no QA visual, agora justificadas em
+  comentário, e o pior deles, o servidor engolindo AGENDA_TOKENS
+  inválido sem dizer nada. Esse passou a registrar o erro no log
+  antes de recusar a subida, porque token ilegível é fato que o
+  operador precisa ver.
+- ESP-18: PASSA com correção. `.env.example` novo documenta
+  AGENDA_TOKENS como obrigatória e sem valor real, PORT, HOST,
+  AGENDA_SEED_DEMO e as variáveis dos scripts de verificação, cada
+  uma com finalidade e exemplo fictício.
+- ESP-19: PASSA. Dependency review no ci.yml restrito a pull request,
+  action fixada por SHA completo e presente no actions.lock,
+  reprovando severidade alta em dependência adicionada ou atualizada.
+- ESP-20: PASSA com correção. O SLO agora nomeia o chamado humano:
+  agendamento parado ou conflito de horário aceito, com ação ao
+  alcance; lentidão isolada da demonstração não acorda ninguém.
+- ESP-21: N/A nomeado. Sem treino, sem modelo, sem inferência; a
+  regra anti-falta e o conflito de horário são determinísticos.

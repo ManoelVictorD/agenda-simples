@@ -33,3 +33,17 @@ sonda rodando é mês sem SLO comprovado, nunca mês cumprido por silêncio.
 Alvo e orçamento são revistos a cada release maior e quando a agenda
 passar a rodar hospedada para clientes reais, porque aí a sonda horária
 deixa de bastar e a janela passa a ser medida por minuto.
+
+## Quando a Agenda Viva chama uma pessoa (2026-12-26)
+
+Clínica e salão vivem de horário: o chamado humano aqui nasce quando
+a página pública ou a API auto-hospedada param de aceitar agendamento,
+ou quando um conflito de horário do mesmo profissional passa, porque
+o impacto é paciente e cliente chegando ao mesmo tempo. Urgente,
+acionável e visível precisam coexistir: queda confirmada em duas
+verificações seguidas, ou agendamento duplo aceito, com rollback ou
+correção identificados. Lentidão isolada da demonstração, falha única
+de uptime que se recupera sozinha e aviso de dependência nova ficam
+na issue e no orçamento de erro, sem acordar ninguém. Repetir o mesmo
+alerta para a mesma causa já em tratamento também não chama: quem já
+está agindo não precisa ser chamado de novo.
