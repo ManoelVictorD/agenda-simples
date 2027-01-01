@@ -65,7 +65,7 @@ h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; }
    titulo do dia tem larguras diferentes; com flex-wrap a navegacao
    mudava de lugar e empurrava KPIs/painel (CLS 0,2727 em 1280px).
    Grade com coluna fixa + reserva de duas linhas: nada se move. */
-.topo h1 { min-height: 2.4em; }
+.topo h1 { min-height: 2.4em; } /* design-lint-allow: reserva de duas linhas do titulo, medida do CLS */
 .topo h1 { margin: 0; font-size: 34px; color: var(--violeta-escuro); }
 .subtitulo { margin: 6px 0 0; color: var(--texto-suave); min-height: 22px; }
 .navegacao-dia { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: 100%; }
