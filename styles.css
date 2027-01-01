@@ -60,7 +60,12 @@ h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; }
 
 /* Conteúdo */
 .conteudo { padding: 30px 36px 40px; max-width: 1180px; width: 100%; margin: 0 auto; }
-.topo { display: flex; justify-content: space-between; align-items: end; gap: 18px; flex-wrap: wrap; }
+.topo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 18px; }
+/* CLS 2027-01-01: o titulo pre-renderizado (data da demonstracao) e o
+   titulo do dia tem larguras diferentes; com flex-wrap a navegacao
+   mudava de lugar e empurrava KPIs/painel (CLS 0,2727 em 1280px).
+   Grade com coluna fixa + reserva de duas linhas: nada se move. */
+.topo h1 { min-height: 2.4em; }
 .topo h1 { margin: 0; font-size: 34px; color: var(--violeta-escuro); }
 .subtitulo { margin: 6px 0 0; color: var(--texto-suave); min-height: 22px; }
 .navegacao-dia { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: 100%; }
@@ -181,6 +186,7 @@ input:focus, select:focus { outline: 2px solid var(--violeta); outline-offset: 1
   .rail { position: static; height: auto; }
   .nav { flex-direction: row; flex-wrap: wrap; }
   .conteudo { padding: 22px 16px 34px; }
+  .topo { grid-template-columns: minmax(0, 1fr); }
   .topo h1 { min-height: 76px; }
   .subtitulo { min-height: 44px; }
   .kpis { min-height: 409px; }
